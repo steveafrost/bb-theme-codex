@@ -1,19 +1,35 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginComposerScope } from "@get-bb/plugin-sdk/app";
 
 const state = vi.hoisted(() => ({
   projects: [] as { id: string; name: string; isPersonal: boolean }[],
   scope: { kind: "new-thread", projectId: null } as PluginComposerScope,
+  settings: { values: undefined, isLoading: true } as { values: Record<string, unknown> | undefined; isLoading: boolean },
+  contentScripts: [] as { id: string; mount: () => () => void }[],
+  layoutEffects: [] as (() => void)[],
+  passiveEffects: 0,
 }));
 vi.mock("@get-bb/plugin-sdk/app", () => ({
-  definePluginApp: () => ({}),
+  definePluginApp: (setup: (app: unknown) => void) => {
+    setup({
+      contentScripts: { register: (script: { id: string; mount: () => () => void }) => state.contentScripts.push(script) },
+      slots: { experimental_appOverlay: () => {}, homepageSection: () => {} },
+    });
+    return {};
+  },
   experimental_useSidebarThreads: () => state,
   useComposer: () => state,
-  useSettings: () => ({ values: undefined, isLoading: true }),
+  useSettings: () => state.settings,
+}));
+// The server renderer does not run effects, so capture them and run them by hand.
+vi.mock("react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react")>()),
+  useLayoutEffect: (effect: () => void) => void state.layoutEffects.push(effect),
+  useEffect: () => void state.passiveEffects++,
 }));
 
-import { CACHE_KEY, readCachedOptions, Welcome } from "./app";
+import { CACHE_KEY, OptionAttributes, optionAttributesLifecycle, readCachedOptions, Welcome } from "./app";
 
 describe("new-thread welcome", () => {
   beforeEach(() => {
@@ -77,3 +93,98 @@ describe("cached options", () => {
   });
 });
 
+
+describe("option attributes", () => {
+  const attributes = new Set<string>();
+  const cache = new Map<string, string>();
+  const root = {
+    setAttribute: (name: string) => void attributes.add(name),
+    removeAttribute: (name: string) => void attributes.delete(name),
+  };
+  const mount = () => state.contentScripts.find((script) => script.id === "option-attributes")!.mount();
+  /** Render the overlay and run its layout effect, as React does before paint. */
+  const commit = () => {
+    state.layoutEffects = [];
+    state.passiveEffects = 0;
+    expect(renderToStaticMarkup(<OptionAttributes />)).toBe("");
+    expect(state.layoutEffects).toHaveLength(1);
+    state.layoutEffects[0]();
+  };
+
+  beforeEach(() => {
+    attributes.clear();
+    cache.clear();
+    optionAttributesLifecycle.disposed = false;
+    state.settings = { values: undefined, isLoading: true };
+    vi.stubGlobal("document", { documentElement: root });
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => cache.get(key) ?? null,
+      setItem: (key: string, value: string) => void cache.set(key, value),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("applies settings in a layout effect, not after paint", () => {
+    state.settings = { values: { welcome: true, outlineOnLeft: true, threadStatus: false }, isLoading: false };
+    commit();
+    expect(state.passiveEffects).toBe(0);
+    expect([...attributes].sort()).toEqual(["data-codex-outline-left", "data-codex-welcome"]);
+    expect(JSON.parse(cache.get(CACHE_KEY)!)).toEqual({ welcome: true, outlineOnLeft: true });
+  });
+
+  it("works when rendered without the content script", () => {
+    expect(optionAttributesLifecycle.disposed).toBe(false);
+    state.settings = { values: { instantSidebar: true }, isLoading: false };
+    commit();
+    expect([...attributes]).toEqual(["data-codex-instant-sidebar"]);
+  });
+
+  it("leaves the cached attributes alone while settings load", () => {
+    cache.set(CACHE_KEY, JSON.stringify({ welcome: true }));
+    mount();
+    commit();
+    expect([...attributes]).toEqual(["data-codex-welcome"]);
+    expect(JSON.parse(cache.get(CACHE_KEY)!)).toEqual({ welcome: true });
+  });
+
+  it("still applies the settings when storage fails", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    state.settings = { values: { welcome: true }, isLoading: false };
+    commit();
+    expect([...attributes]).toEqual(["data-codex-welcome"]);
+  });
+
+  it("does not write attributes back after the content script cleanup", () => {
+    state.settings = { values: { welcome: true }, isLoading: false };
+    const cleanup = mount();
+    commit();
+    expect([...attributes]).toEqual(["data-codex-welcome"]);
+
+    cleanup();
+    expect(attributes.size).toBe(0);
+    expect(optionAttributesLifecycle.disposed).toBe(true);
+
+    // The overlay is still mounted and its settings change before React unmounts it.
+    state.settings = { values: { welcome: true, threadStatus: true }, isLoading: false };
+    commit();
+    expect(attributes.size).toBe(0);
+    expect(JSON.parse(cache.get(CACHE_KEY)!)).toEqual({ welcome: true });
+  });
+
+  it("applies settings again after the content script mounts again", () => {
+    state.settings = { values: { threadStatus: true }, isLoading: false };
+    mount()();
+    commit();
+    expect(attributes.size).toBe(0);
+
+    mount();
+    expect(optionAttributesLifecycle.disposed).toBe(false);
+    commit();
+    expect([...attributes]).toEqual(["data-codex-thread-status"]);
+  });
+});
