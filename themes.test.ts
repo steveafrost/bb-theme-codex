@@ -78,3 +78,167 @@ describe("optional blocks", () => {
     expect(read("./app.css")).toContain("plugin-homepage:codex-theme:welcome");
   });
 });
+
+// Regression tests for bb 0.51.0. Both theme files must carry every fix.
+describe.each([
+  ["theme.css", theme],
+  ["theme-bb.css", themeBb],
+])("bb 0.51.0 fixes in %s", (_file, css) => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  /** Declarations of the one rule whose selector list is exactly `selector`. */
+  const rule = (selector: string) => {
+    const parts = bare.split(`${selector} {\n`);
+    expect(parts, selector).toHaveLength(2);
+    expect(parts[0].endsWith("\n") || parts[0] === "", selector).toBe(true);
+    return parts[1].slice(0, parts[1].indexOf("}"));
+  };
+  const trigger = 'button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]';
+  const picker = `:root:has(${trigger}:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"]`;
+  const row = ':is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"]))';
+  const menu = ':is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"])';
+  const welcomeColumn =
+    ':root[data-codex-welcome] [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"] > [id="plugin-homepage:codex-theme:welcome"])';
+  const wideWelcome = () => {
+    const wide = css.slice(css.indexOf("@media (min-width: 768px) and (min-height: 480px) {\n  :root[data-codex-welcome] {"));
+    return wide.slice(0, wide.indexOf("\n}\n"));
+  };
+
+  it("moves the outline rail, not the overlay column, to the left", () => {
+    const moved = rule(':root[data-codex-outline-left] [data-scroll-overlay] [data-thread-rail]:has([data-thread-toc])');
+    expect(moved).toContain("align-self: flex-start !important;");
+    expect(moved).toContain("align-items: flex-start !important;");
+    expect(bare).not.toContain("[data-scroll-overlay]:has([data-thread-toc])");
+    expect(rule(':root[data-codex-outline-left] [data-thread-toc] [id^="thread-toc-panel-"]')).toContain("left: 100% !important;");
+  });
+
+  it("never pins the toast layer to both the top and the bottom", () => {
+    const base = [...bare.matchAll(/\n\[data-sonner-toaster\] \{([^}]*)\}/g)].map((match) => match[1]);
+    expect(base.length).toBeGreaterThanOrEqual(2);
+    for (const declarations of base) expect(declarations).not.toMatch(/--offset-top|(^|\s)(top|bottom|right):/);
+    expect(bare).not.toMatch(/\[data-y-position="top"\] \{\s*top: 32px/);
+    expect(bare).toContain('[data-sonner-toaster][data-y-position="bottom"] {\n  bottom: 32px !important;');
+    expect(bare).toContain('[data-sonner-toaster][data-x-position="right"] {\n  right: 32px !important;');
+    expect(bare).toContain('[data-sonner-toaster][data-x-position="left"] {\n  left: 32px !important;');
+  });
+
+  it("takes clicks off the toast layer at every width", () => {
+    const layer = bare.indexOf("\n[data-sonner-toaster] {\n  pointer-events: none !important;\n}");
+    const toast = bare.indexOf("\n[data-sonner-toaster] [data-sonner-toast] {\n  pointer-events: auto !important;\n}");
+    expect(layer).toBeGreaterThan(-1);
+    expect(toast).toBeGreaterThan(layer);
+    // Top level, so no media query gates them.
+    expect(bare.match(/pointer-events: (none|auto) !important;\n\}/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(bare).not.toMatch(/@media[^{]*\{\s*\[data-sonner-toaster\] \{\s*pointer-events/);
+  });
+
+  it("finds the model button by its label on every platform", () => {
+    expect(css).not.toContain("aria-keyshortcuts");
+    expect(bare).toContain(`\n${trigger} span.contents > span.truncate { color: var(--foreground); }`);
+  });
+
+  it("styles only the model picker popover, not a parent dialog", () => {
+    const dialogRules = bare.match(/^:root.*\[role="dialog"\].*\{$/gm)!;
+    expect(dialogRules.length).toBeGreaterThanOrEqual(7);
+    for (const selector of dialogRules) {
+      expect(selector, selector).toContain('[data-radix-popper-content-wrapper] > [role="dialog"]');
+      expect(selector, selector).toContain(trigger);
+    }
+  });
+
+  it("highlights hovered and keyboard-active model rows, including plain button rows", () => {
+    const hover = rule(`${picker} ${row}:is(:hover, :focus-visible, [data-highlighted], [aria-selected="true"])`);
+    expect(hover).toContain("background-color: color-mix(in srgb, var(--ink) 9%, transparent) !important;");
+    expect(hover).not.toContain("box-shadow");
+  });
+
+  it("marks the model in use, not the keyboard-active row", () => {
+    const selector = `${picker} ${row}:is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100))`;
+    const selected = rule(selector);
+    expect(selector).not.toContain("aria-selected");
+    expect(selected).toContain("box-shadow: inset 2px 0 var(--primary) !important;");
+    expect(selected).toContain("background-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;");
+    // Later than the hover rule, so the model in use keeps its state under the pointer.
+    expect(bare.indexOf(selector)).toBeGreaterThan(bare.indexOf(`${row}:is(:hover,`));
+  });
+
+  it("keeps the picker's sticky headings opaque", () => {
+    expect(rule(`${picker} [class~="bg-background"]`).trim()).toBe("background-color: var(--popover) !important;");
+  });
+
+  it("leaves the new-thread footer's pickers visible on mobile", () => {
+    expect(css).not.toContain("data-new-thread-footer");
+    expect(bare).toContain(
+      '@media (max-width: 767px) {\n  :root:root:root:root:not([data-codex-composer-footer]) [data-follow-up-composer-footer] {\n    display: none !important;\n  }\n}',
+    );
+  });
+
+  it("draws the send arrow over the CornerDownLeft icon only", () => {
+    const scope = ':is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer])';
+    expect(rule(`${scope} :is([data-icon="CornerDownLeft"] svg, svg[data-icon="CornerDownLeft"])`)).toContain("mask-image: url(");
+    expect(
+      rule(`${scope} :is([data-icon="CornerDownLeft"] :is(path, polyline), svg[data-icon="CornerDownLeft"] :is(path, polyline))`),
+    ).toContain("display: none !important;");
+    expect(bare).not.toContain(':not(:has([data-icon="MessageSquarePlus"])) svg');
+    // Every rule that sets a mask image names the icon it applies to.
+    for (const [, selector] of bare.matchAll(/([^{}]+)\{[^}]*mask-image: url\(/g)) {
+      expect(selector, selector).toContain('[data-icon="CornerDownLeft"]');
+    }
+  });
+
+  it("keeps bb's gutters for menu checkmarks, radio dots and inset labels", () => {
+    const items = `${menu}\n  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])`;
+    const base = rule(items);
+    expect(base).toContain("padding-block: 6px !important;");
+    expect(base).toContain("padding-inline: 10px !important;");
+    expect(base).not.toMatch(/padding: /);
+    const checkbox = `${menu} [role="menuitemcheckbox"]`;
+    const inset = `${menu} :is([role="menuitemradio"], [role="menuitem"].pl-8)`;
+    expect(rule(checkbox).trim()).toBe("padding-right: 2rem !important;");
+    expect(rule(inset).trim()).toBe("padding-left: 2rem !important;");
+    // Same specificity as the base rule, so they must come later to win.
+    expect(bare.indexOf(`${checkbox} {`)).toBeGreaterThan(bare.indexOf(`${items} {`));
+    expect(bare.indexOf(`${inset} {`)).toBeGreaterThan(bare.indexOf(`${items} {`));
+  });
+
+  it("opens the mention and command menus upward on the centered welcome", () => {
+    const selector = `${welcomeColumn} [data-promptbox-typeahead-menu]`;
+    expect(wideWelcome()).toContain(
+      `  ${selector} {\n    top: auto !important;\n    bottom: 100% !important;\n    margin-top: 0 !important;\n    margin-bottom: 0.5rem !important;\n  }`,
+    );
+    expect(css.split(`${selector} {`)).toHaveLength(2);
+  });
+
+  it("keeps other plugins' homepage sections below the composer", () => {
+    const selector =
+      ':root[data-codex-welcome] [data-testid="plugin-homepage-sections"]:has(> [id="plugin-homepage:codex-theme:welcome"]) > :not([id="plugin-homepage:codex-theme:welcome"])';
+    const block = wideWelcome();
+    expect(block).toContain(`  ${selector} {\n    order: 3;\n    flex-shrink: 0;\n    margin-block: 0 !important;\n  }`);
+    // The composer keeps order 2 and the welcome stays first.
+    expect(block).toContain('> :not([data-testid="plugin-homepage-sections"]) {\n    order: 2;');
+    expect(block).toMatch(/\[id="plugin-homepage:codex-theme:welcome"\] \{\n    flex: 1 0 12rem;\n    order: -1;/);
+  });
+
+  it.each([
+    ["success", ["CheckCircle2", "CircleCheck"]],
+    ["destructive", ["XCircle", "AlertCircle", "CircleX"]],
+  ])("colors %s toast icons under old and new icon names", (color, icons) => {
+    const names = `svg:is(${icons.map((icon) => `[data-icon="${icon}"]`).join(", ")})`;
+    const colored = bare.slice(bare.indexOf(`[data-sonner-toast] div:has(> ${names}),\n[data-sonner-toast] ${names} {`));
+    expect(colored.slice(0, colored.indexOf("}"))).toContain(`color: var(--${color}) !important;`);
+  });
+
+  it("leaves the collapsed composer's single-row layout to bb", () => {
+    const expanded = "[data-promptbox]:not([data-promptbox-collapsed])";
+    expect(rule(`${expanded} [data-promptbox-editor-scroll]`)).toContain("padding-top: 10px !important;");
+    expect(rule(`${expanded} [data-promptbox-action-row]`)).toContain("padding-top: 8px !important;");
+    expect(bare).not.toContain("[data-promptbox] [data-promptbox-editor-scroll] {");
+    expect(bare).not.toContain("[data-promptbox] [data-promptbox-action-row] {");
+  });
+
+  it("stops the window edge's transition with the instant sidebar", () => {
+    const list = bare.slice(bare.indexOf(':root[data-codex-instant-sidebar] [data-sidebar="gap"],'));
+    const selectors = list.slice(0, list.indexOf("{"));
+    expect(selectors).toContain(':root[data-codex-instant-sidebar] [data-sidebar="inset-edge"],');
+    expect(list.slice(list.indexOf("{"), list.indexOf("}"))).toContain("transition: none !important;");
+  });
+});

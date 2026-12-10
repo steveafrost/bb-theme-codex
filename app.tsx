@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import {
   definePluginApp,
   experimental_useSidebarThreads,
@@ -22,11 +22,16 @@ export function readCachedOptions(storage: Pick<Storage, "getItem">): OptionValu
   }
 }
 
-/** Mirrors the plugin settings onto <html> whenever they change. */
+// The content script owns the attributes on <html>. Its cleanup can run before
+// React unmounts the overlay (plugin disabled or reloaded); after that,
+// OptionAttributes must not write the attributes back.
+export const optionAttributesLifecycle = { disposed: false };
+
+/** Mirrors the plugin settings onto <html> whenever they change, before paint. */
 export function OptionAttributes() {
   const { values, isLoading } = useSettings();
-  useEffect(() => {
-    if (isLoading || values === undefined) return;
+  useLayoutEffect(() => {
+    if (optionAttributesLifecycle.disposed || isLoading || values === undefined) return;
     const enabled = enabledOptions(values);
     applyOptions(document.documentElement, enabled);
     try {
@@ -62,12 +67,16 @@ export default definePluginApp((app) => {
   app.contentScripts.register({
     id: "option-attributes",
     mount() {
+      optionAttributesLifecycle.disposed = false;
       try {
         applyOptions(document.documentElement, readCachedOptions(localStorage));
       } catch {
         // No storage: OptionAttributes applies the settings once they load.
       }
-      return () => applyOptions(document.documentElement, {});
+      return () => {
+        optionAttributesLifecycle.disposed = true;
+        applyOptions(document.documentElement, {});
+      };
     },
   });
   app.slots.experimental_appOverlay({ id: "option-attributes", component: OptionAttributes });

@@ -124,7 +124,7 @@ span.inline-flex.opacity-40:has(.text-subtle-foreground),
 div.rounded-md.text-muted-foreground.opacity-40 { opacity: 1; }
 .ProseMirror p.is-editor-empty::before { color: var(--codex-placeholder); opacity: 1; }
 /* Codex composer: model name in primary ink, reasoning level ("Medium") tertiary */
-button[aria-haspopup="dialog"][aria-keyshortcuts="Shift+Meta+M"] span.contents > span.truncate { color: var(--foreground); }
+button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span.contents > span.truncate { color: var(--foreground); }
 /* Codex activity rows ("Ran commands", "Command declined…") render at 60% ink; "Worked for" stays tertiary */
 /* Activity rows use BB's secondary text; "Worked for" stays tertiary. */
 :root { --codex-tool-row: var(--muted-foreground); }
@@ -147,15 +147,11 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 
 /* Mobile: outrank Beautiful Chat's !important footer grid and display: contents
    overrides. Repeated :root deliberately raises specificity without IDs.
-   Leave new-thread permission/session controls available. */
+   The new-thread footer is left alone: it holds the project and environment
+   pickers. */
 @media (max-width: 767px) {
-  :root:root:root:root:not([data-codex-composer-footer]) [data-follow-up-composer-footer],
-  :root:root:root:root:not([data-codex-composer-footer]) [data-new-thread-footer] > div:first-child {
+  :root:root:root:root:not([data-codex-composer-footer]) [data-follow-up-composer-footer] {
     display: none !important;
-  }
-  :root:root:root:root:not([data-codex-composer-footer]) [data-new-thread-footer] {
-    display: flex !important;
-    justify-content: flex-end;
   }
 }
 
@@ -165,10 +161,10 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 
 /* ---------------------------------------------------------------------------
    Use the send indicator arrow from Codex / ChatGPT for the send button.
-   Does NOT mask or hide other action icons (stop button, MessageSquarePlus, spinner).
+   Only the CornerDownLeft send icon is replaced; every other action icon
+   (stop, voice input Mic, MessageSquarePlus, spinner) keeps its own shape.
    --------------------------------------------------------------------------- */
-:is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer]) :is([data-icon="CornerDownLeft"] svg, svg[data-icon="CornerDownLeft"]),
-[data-promptbox-submit-action]:not([aria-label="Stop run"]):not(:has([data-icon="MessageSquarePlus"])) svg:not(.animate-spin) {
+:is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer]) :is([data-icon="CornerDownLeft"] svg, svg[data-icon="CornerDownLeft"]) {
   background-color: currentColor !important;
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M9.31697%203.08317C9.71331%202.75987%2010.2857%202.76021%2010.6822%203.08317L10.7652%203.15739L16.3033%208.69645C16.563%208.95614%2016.563%209.37718%2016.3033%209.63688C16.0436%209.89642%2015.6225%209.89653%2015.3629%209.63688L10.6656%204.93864V16.6662C10.6656%2017.0333%2010.3676%2017.331%2010.0006%2017.3312C9.6333%2017.3312%209.33553%2017.0334%209.33553%2016.6662V4.93669L4.63728%209.63688C4.37759%209.89658%203.95558%209.89658%203.69588%209.63688C3.43668%209.37726%203.43664%208.95604%203.69588%208.69645L9.23494%203.15739L9.31697%203.08317Z%22/%3E%3C/svg%3E") !important;
   mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M9.31697%203.08317C9.71331%202.75987%2010.2857%202.76021%2010.6822%203.08317L10.7652%203.15739L16.3033%208.69645C16.563%208.95614%2016.563%209.37718%2016.3033%209.63688C16.0436%209.89642%2015.6225%209.89653%2015.3629%209.63688L10.6656%204.93864V16.6662C10.6656%2017.0333%2010.3676%2017.331%2010.0006%2017.3312C9.6333%2017.3312%209.33553%2017.0334%209.33553%2016.6662V4.93669L4.63728%209.63688C4.37759%209.89658%203.95558%209.89658%203.69588%209.63688C3.43668%209.37726%203.43664%208.95604%203.69588%208.69645L9.23494%203.15739L9.31697%203.08317Z%22/%3E%3C/svg%3E") !important;
@@ -180,8 +176,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   mask-size: contain !important;
 }
 
-:is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer]) :is([data-icon="CornerDownLeft"] :is(path, polyline), svg[data-icon="CornerDownLeft"] :is(path, polyline)),
-[data-promptbox-submit-action]:not([aria-label="Stop run"]):not(:has([data-icon="MessageSquarePlus"])) svg:not(.animate-spin) :is(path, polyline) {
+:is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer]) :is([data-icon="CornerDownLeft"] :is(path, polyline), svg[data-icon="CornerDownLeft"] :is(path, polyline)) {
   display: none !important;
 }
 
@@ -214,7 +209,8 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   background-color: var(--popover) !important;
 }
 
-[data-promptbox] [data-promptbox-editor-scroll] {
+/* The collapsed single-row pill keeps bb's own 48px layout. */
+[data-promptbox]:not([data-promptbox-collapsed]) [data-promptbox-editor-scroll] {
   min-height: 42px !important;
   /* Symmetric so the text line centers vertically in the compact pill; */
   /* 10 + one text line (28) + 10 = 48px row, same as the action row. */
@@ -229,7 +225,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   min-height: 0 !important;
 }
 
-[data-promptbox] [data-promptbox-action-row] {
+[data-promptbox]:not([data-promptbox-collapsed]) [data-promptbox-action-row] {
   /* Symmetric so the mic/send/stop buttons center on the same line as text; */
   /* 8 + 32px button + 8 = 48px row, same as the editor row. */
   padding-top: 8px !important;
@@ -355,11 +351,21 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 :is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) {
   border-radius: 10px !important;
-  padding: 6px 10px !important;
+  padding-block: 6px !important;
+  padding-inline: 10px !important;
   margin: 1px 0 !important;
   font-size: 0.8125rem !important; /* 13px in Codex scale */
   color: var(--ink) !important;
   transition: background-color 0.1s ease, color 0.1s ease !important;
+}
+
+/* Keep bb's 2rem gutters for checkmarks, radio dots, and inset labels. */
+:is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"]) [role="menuitemcheckbox"] {
+  padding-right: 2rem !important;
+}
+
+:is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"]) :is([role="menuitemradio"], [role="menuitem"].pl-8) {
+  padding-left: 2rem !important;
 }
 
 /* Hover and highlighted states for menu items */
@@ -408,9 +414,11 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
    Match the model chooser surface and interactive rows to the Codex popover
    treatment used by the rest of this theme.
    --------------------------------------------------------------------------- */
-/* Scope this to the dialog opened by the composer's model button so unrelated
-   dialogs keep their own presentation. */
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] {
+/* Scope this to the popover opened by the composer's model button. The button
+   is matched by its label, which is the same on every platform. The popover is
+   the dialog directly inside a popper wrapper, so a modal dialog that contains
+   the composer keeps its own presentation. */
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] {
   border-radius: 16px !important;
   background-color: var(--popover) !important;
   border: 1px solid var(--popover-border) !important;
@@ -418,25 +426,25 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   color: var(--popover-foreground) !important;
 }
 
-:root:not(.dark):has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] {
+:root:not(.dark):has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] {
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
 }
 
 /* Search/filter controls inside the picker use the same quiet inset surface. */
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] :is(input, [role="combobox"]) {
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is(input, [role="combobox"]) {
   border-color: var(--popover-border) !important;
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 4%, var(--popover)) !important;
   color: var(--ink) !important;
 }
 
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] :is(input, [role="combobox"])::placeholder {
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is(input, [role="combobox"])::placeholder {
   color: var(--subtle-foreground) !important;
   opacity: 1 !important;
 }
 
 /* Keep section labels (Model, Reasoning) quiet: text and spacing, no filled header bar. */
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] :is([cmdk-group-heading], [data-cmdk-group-heading], [data-menu-section-label]) {
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([cmdk-group-heading], [data-cmdk-group-heading], [data-menu-section-label]) {
   display: flex !important;
   align-items: center !important;
   min-height: 22px !important;
@@ -449,19 +457,23 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   font-weight: 500 !important;
 }
 
-/* These headings are rendered as bg-background utility elements in the picker. */
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] [class~="bg-background"] {
-  background-color: transparent !important;
+/* The sticky "Model" and "Reasoning" headings are bg-background elements. Give
+   them the popover surface so they stay opaque over rows that scroll under. */
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] [class~="bg-background"] {
+  background-color: var(--popover) !important;
 }
 
-/* Model choices: restrained hover, clear keyboard focus, and a soft mauve selected state. */
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] :is([role="option"], [cmdk-item]):is(:hover, :focus-visible, [data-highlighted]) {
+/* Model choices: search results are options; the default list and "More
+   models" rows are buttons that end in a Check icon. Hover, focus and the
+   keyboard-active row get a restrained highlight. */
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is(:hover, :focus-visible, [data-highlighted], [aria-selected="true"]) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 9%, transparent) !important;
   color: var(--ink) !important;
 }
 
-:root:has(button[aria-keyshortcuts="Shift+Meta+M"]:is([aria-expanded="true"], [data-state="open"])) [role="dialog"] :is([role="option"], [cmdk-item]):is([aria-selected="true"], [data-selected="true"], [data-state="checked"]) {
+/* The model in use (its Check icon is visible) keeps a soft mauve state. */
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100)) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;
   color: var(--ink) !important;
@@ -480,9 +492,6 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   --offset-bottom: 32px !important;
   --offset-right: 32px !important;
   --offset-left: 32px !important;
-  --offset-top: 32px !important;
-  bottom: 32px !important;
-  right: 32px !important;
 }
 
 [data-sonner-toaster][data-y-position="bottom"] {
@@ -497,9 +506,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   left: 32px !important;
 }
 
-[data-sonner-toaster][data-y-position="top"] {
-  top: 32px !important;
-}
+/* Top toasts keep bb's own offset, which clears the app header. */
 
 [data-sonner-toaster] {
   --normal-bg: var(--popover) !important;
@@ -508,21 +515,24 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 }
 
 /* ---------------------------------------------------------------------------
-   Mobile: a notification must never lock the screen.
+   A notification must never lock the screen.
 
-   bb mounts Sonner's toaster as a fixed <ol> with pointer-events: auto. The
-   offsets above pin both vertical edges with !important, which stretches that
-   layer to the full height of the viewport. Because it sits at z-index
-   999999999, taps anywhere on screen land on the layer instead of the app -
-   the composer cannot be focused and nothing behind it responds until the
-   toast expires.
-
-   So on phones: anchor the layer to one edge only and let it size to its
-   content, then take taps off the layer while each toast keeps its own, so
-   close and action buttons still work. Sonner's mobile layout positions by
-   --mobile-offset-* rather than the 32px offsets above, so a 16px gutter is
-   applied here to keep the card's leading edge on screen.
+   bb mounts Sonner's toaster as a fixed <ol> with pointer-events: auto at
+   z-index 999999999. If that layer is ever larger than its toasts, clicks land
+   on the layer instead of the app. Take clicks off the layer at every width
+   while each toast keeps its own, so close and action buttons still work.
    --------------------------------------------------------------------------- */
+[data-sonner-toaster] {
+  pointer-events: none !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast] {
+  pointer-events: auto !important;
+}
+
+/* Phones: anchor the layer to one edge only and let it size to its content.
+   Sonner's mobile layout positions by --mobile-offset-* rather than the 32px
+   offsets above, so a 16px gutter keeps the card's leading edge on screen. */
 @media (max-width: 600px) {
   [data-sonner-toaster],
   [data-sonner-toaster][data-y-position="top"],
@@ -547,18 +557,6 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
-  }
-}
-
-/* Landscape phones skip Sonner's mobile layout, so the sizing above does not
-   apply there; tap-through still must. */
-@media (max-width: 600px), (pointer: coarse) {
-  [data-sonner-toaster] {
-    pointer-events: none !important;
-  }
-
-  [data-sonner-toaster] [data-sonner-toast] {
-    pointer-events: auto !important;
   }
 }
 
@@ -682,15 +680,15 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 /* Semantic icons in toasts */
 [data-sonner-toast][data-type="success"] [data-icon],
 [data-sonner-toast][data-type="success"] [data-icon] svg,
-[data-sonner-toast] div:has(> svg[data-icon="CheckCircle2"]),
-[data-sonner-toast] svg[data-icon="CheckCircle2"] {
+[data-sonner-toast] div:has(> svg:is([data-icon="CheckCircle2"], [data-icon="CircleCheck"])),
+[data-sonner-toast] svg:is([data-icon="CheckCircle2"], [data-icon="CircleCheck"]) {
   color: var(--success) !important;
 }
 
 [data-sonner-toast][data-type="error"] [data-icon],
 [data-sonner-toast][data-type="error"] [data-icon] svg,
-[data-sonner-toast] div:has(> svg[data-icon="XCircle"]),
-[data-sonner-toast] svg[data-icon="XCircle"] {
+[data-sonner-toast] div:has(> svg:is([data-icon="XCircle"], [data-icon="AlertCircle"], [data-icon="CircleX"])),
+[data-sonner-toast] svg:is([data-icon="XCircle"], [data-icon="AlertCircle"], [data-icon="CircleX"]) {
   color: var(--destructive) !important;
 }
 
@@ -771,6 +769,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 :root[data-codex-instant-sidebar] [data-sidebar="collapsible-body"],
 :root[data-codex-instant-sidebar] [data-sidebar="inset"],
 :root[data-codex-instant-sidebar] [data-sidebar="inset"]::before,
+:root[data-codex-instant-sidebar] [data-sidebar="inset-edge"],
 :root[data-codex-instant-sidebar] [data-testid="app-page-header-content-row"],
 :root[data-codex-instant-sidebar] [data-testid="app-desktop-sidebar-trigger"] {
   transition: none !important;
@@ -846,9 +845,11 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
    Applies only while the plugin setting adds data-codex-outline-left to <html>.
    From Jaryd Diamond's bb-codex.
    --------------------------------------------------------------------------- */
-/* Keep the outline in its own chat pane, and open its menu toward the messages. */
-:root[data-codex-outline-left] [data-scroll-overlay]:has([data-thread-toc]) {
-  justify-content: flex-start !important;
+/* Keep the outline in its own chat pane, and open its menu toward the messages.
+   The overlay is a column, so the rail moves on the cross axis. */
+:root[data-codex-outline-left] [data-scroll-overlay] [data-thread-rail]:has([data-thread-toc]) {
+  align-self: flex-start !important;
+  align-items: flex-start !important;
 }
 
 :root[data-codex-outline-left] [data-thread-toc] [id^="thread-toc-panel-"] {
@@ -959,6 +960,22 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
     align-items: center;
     justify-content: center;
     margin: 0 !important;
+  }
+
+  /* Other plugins' homepage sections stay below the composer. */
+  :root[data-codex-welcome] [data-testid="plugin-homepage-sections"]:has(> [id="plugin-homepage:codex-theme:welcome"]) > :not([id="plugin-homepage:codex-theme:welcome"]) {
+    order: 3;
+    flex-shrink: 0;
+    margin-block: 0 !important;
+  }
+
+  /* The composer sits at the bottom of the pane, so open the @ mention and
+     / command menus upward into the welcome space. */
+  :root[data-codex-welcome] [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"] > [id="plugin-homepage:codex-theme:welcome"]) [data-promptbox-typeahead-menu] {
+    top: auto !important;
+    bottom: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0.5rem !important;
   }
 
   :root[data-codex-welcome] [id="plugin-homepage:codex-theme:welcome"] > [data-bb-plugin] {
