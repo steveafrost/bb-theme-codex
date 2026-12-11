@@ -155,8 +155,11 @@ describe.each([
     const selector = `${picker} ${row}:is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100))`;
     const selected = rule(selector);
     expect(selector).not.toContain("aria-selected");
-    expect(selected).toContain("box-shadow: inset 2px 0 var(--primary) !important;");
-    expect(selected).toContain("background-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;");
+    // A subtle neutral highlight, as in Codex: no accent color and no left bar.
+    expect(selected).toContain("background-color: color-mix(in srgb, var(--ink) 6%, transparent) !important;");
+    expect(selected).toContain("color: var(--ink) !important;");
+    expect(selected).not.toContain("var(--primary)");
+    expect(selected).not.toContain("box-shadow");
     // Later than the hover rule, so the model in use keeps its state under the pointer.
     expect(bare.indexOf(selector)).toBeGreaterThan(bare.indexOf(`${row}:is(:hover,`));
   });

@@ -495,12 +495,12 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   color: var(--ink) !important;
 }
 
-/* The model in use (its Check icon is visible) keeps a soft mauve state. */
+/* The model in use (its Check icon is visible) keeps a subtle neutral
+   highlight, as in Codex: no accent color and no left bar. */
 :root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100)) {
   border-radius: 10px !important;
-  background-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;
+  background-color: color-mix(in srgb, var(--ink) 6%, transparent) !important;
   color: var(--ink) !important;
-  box-shadow: inset 2px 0 var(--primary) !important;
 }
 
 /* ---------------------------------------------------------------------------
