@@ -323,8 +323,12 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 }
 /* @endregion composer-surface */
 
-/* The collapsed single-row pill keeps bb's own 48px layout. */
-[data-promptbox]:not([data-promptbox-collapsed]) [data-promptbox-editor-scroll] {
+/* Compact editor and action rows. bb sets data-promptbox-collapsed on the
+   thread composer whenever it has no focus, but its single-row 48px layout
+   applies only in a compact container (the style query below) or with
+   data-promptbox-compact. Those two keep bb's own layout; every other state
+   gets the same compact rows, with or without focus. */
+[data-promptbox]:not([data-promptbox-compact]):is(:not([data-promptbox-collapsed]), [data-promptbox-voice-active], :not([data-follow-up-composer] *)) [data-promptbox-editor-scroll] {
   min-height: 42px !important;
   /* Symmetric so the text line centers vertically in the compact pill; */
   /* 10 + one text line (28) + 10 = 48px row, same as the action row. */
@@ -339,13 +343,32 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   min-height: 0 !important;
 }
 
-[data-promptbox]:not([data-promptbox-collapsed]) [data-promptbox-action-row] {
+[data-promptbox]:not([data-promptbox-compact]):is(:not([data-promptbox-collapsed]), [data-promptbox-voice-active], :not([data-follow-up-composer] *)) [data-promptbox-action-row] {
   /* Symmetric so the mic/send/stop buttons center on the same line as text; */
   /* 8 + 32px button + 8 = 48px row, same as the editor row. */
   padding-top: 8px !important;
   padding-bottom: 8px !important;
   padding-left: 16px !important;
   padding-right: 14px !important;
+}
+
+/* The unfocused thread composer in a container that is not compact: same rows
+   as the focused one. Keep the values equal to the two rules above. */
+@container follow-up-composer not style(--follow-up-composer-container-compact: true) {
+  [data-promptbox][data-promptbox-collapsed]:not([data-promptbox-compact]) [data-promptbox-editor-scroll] {
+    min-height: 42px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+
+  [data-promptbox][data-promptbox-collapsed]:not([data-promptbox-compact]) [data-promptbox-action-row] {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    padding-left: 16px !important;
+    padding-right: 14px !important;
+  }
 }
 
 [data-promptbox] button[aria-label="Collapse prompt box"],

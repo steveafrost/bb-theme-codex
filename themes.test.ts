@@ -228,11 +228,37 @@ describe.each([
   });
 
   it("leaves the collapsed composer's single-row layout to bb", () => {
-    const expanded = "[data-promptbox]:not([data-promptbox-collapsed])";
-    expect(rule(`${expanded} [data-promptbox-editor-scroll]`)).toContain("padding-top: 10px !important;");
-    expect(rule(`${expanded} [data-promptbox-action-row]`)).toContain("padding-top: 8px !important;");
+    // Never a bare rule, and never one that reaches bb's real compact layout.
     expect(bare).not.toContain("[data-promptbox] [data-promptbox-editor-scroll] {");
     expect(bare).not.toContain("[data-promptbox] [data-promptbox-action-row] {");
+    const rows = bare.match(/^.*\[data-promptbox-(?:editor-scroll|action-row)\] \{$/gm)!;
+    expect(rows).toHaveLength(4);
+    for (const selector of rows) expect(selector).toContain(":not([data-promptbox-compact])");
+  });
+
+  it("gives the composer the same compact rows with and without focus", () => {
+    // bb 0.52.0 sets data-promptbox-collapsed on every unfocused thread composer.
+    const base = "[data-promptbox]:not([data-promptbox-compact])";
+    const states = ':is(:not([data-promptbox-collapsed]), [data-promptbox-voice-active], :not([data-follow-up-composer] *))';
+    const editor = rule(`${base}${states} [data-promptbox-editor-scroll]`);
+    const actions = rule(`${base}${states} [data-promptbox-action-row]`);
+    expect(editor).toContain("min-height: 42px !important;");
+    expect(editor).toContain("padding-top: 10px !important;");
+    expect(actions).toContain("padding-top: 8px !important;");
+
+    // The unfocused composer gets them only outside bb's compact container.
+    const query = "@container follow-up-composer not style(--follow-up-composer-container-compact: true) {\n";
+    expect(bare.split(query)).toHaveLength(2);
+    const block = bare.split(query)[1];
+    const inBlock = (selector: string) => {
+      const parts = block.slice(0, block.indexOf("\n}\n")).split(`  ${selector} {\n`);
+      expect(parts, selector).toHaveLength(2);
+      return parts[1].slice(0, parts[1].indexOf("}"));
+    };
+    const declarations = (body: string) => body.split("\n").map((line) => line.trim()).filter(Boolean);
+    const collapsed = "[data-promptbox][data-promptbox-collapsed]:not([data-promptbox-compact])";
+    expect(declarations(inBlock(`${collapsed} [data-promptbox-editor-scroll]`))).toEqual(declarations(editor));
+    expect(declarations(inBlock(`${collapsed} [data-promptbox-action-row]`))).toEqual(declarations(actions));
   });
 
   it("stops the window edge's transition with the instant sidebar", () => {
