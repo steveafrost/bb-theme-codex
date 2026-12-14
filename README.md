@@ -44,19 +44,21 @@ Both share the same typography, layout, and settings below.
 
 ## Optional changes
 
-Turn these on in Settings → Plugins → Codex Theme, or with
-`bb plugin config codex-theme set <key> true`. All are off by default, and they apply
-live to whichever Codex theme is active.
+Choose **Codex** or **Codex (BB colors)** in Settings → Appearance → Palette.
+The switches in Settings → Plugins → Codex Theme are off by default. Changes apply
+immediately to either palette. Switching away keeps your choices for next time.
+
+From the CLI, use `bb plugin config codex-theme set <key> true` (or `false` to turn it off).
 
 | Setting | Key | What it does |
 | --- | --- | --- |
-| Centered welcome on new threads | `welcome` | A BB logo and "What should we build in *project*?" with the composer near the bottom. Wide windows only. |
-| Show the bar under the composer | `composerFooter` | Keeps the environment chip and context ring, without "New thread in this environment". |
-| Filled icon for the selected rail item | `filledNavIcons` | High-contrast, filled glyph for the current page in the rail. |
-| Thread outline on the left | `outlineOnLeft` | Moves the thread outline to the left, opening toward the messages. |
-| Instant sidebar | `instantSidebar` | No animation when the sidebar or its sections open and close. |
-| Hide empty sidebar sections | `hideEmptySections` | Hides expanded sidebar sections with no threads, as Codex does. Collapsed sections keep their header. |
-| Dot and ring thread indicators | `threadStatus` | Swaps the thread list's indicators for Codex's: a blue dot for unread finished threads and a spinning ring for working ones. |
+| Center the new thread welcome | `welcome` | Show a greeting and move the composer down in windows at least 768 × 480 px. |
+| Show the composer footer | `composerFooter` | Show the environment and context ring below replies, without the new thread button. |
+| Move the thread outline left | `outlineOnLeft` | BB’s built-in outline opens toward the messages. |
+| Instant sidebar | `instantSidebar` | Skip animations when opening or closing the sidebar and its sections. |
+| Hide empty sidebar sections | `hideEmptySections` | Collapsed sections keep their headings. |
+| Use thread status dots and rings | `threadStatus` | In BB’s thread list, blue dots mark unread finished threads. Rings mark work in progress. |
+| Fill the active navigation icon | `filledNavIcons` | Highlight the current page in the navigation rail. |
 
 The BB colors palette, the optional changes, the table and menu refinements come from
 [Jaryd Diamond](https://github.com/jarydo)'s bb-codex fork, folded back in as options.

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import plugin from "./server";
 import { applyOptions, enabledOptions, OPTION_KEYS, OPTIONS } from "./options";
 
 function fakeRoot(initial: string[] = []) {
@@ -30,5 +31,25 @@ describe("options", () => {
     expect([...root.attributes].sort()).toEqual(["class", "data-codex-outline-left", "data-codex-welcome"]);
     applyOptions(root, {});
     expect([...root.attributes]).toEqual(["class"]);
+  });
+});
+
+describe("native Settings form", () => {
+  it("keeps the seven CLI switches off by default and groups related controls", async () => {
+    const define = vi.fn();
+    await plugin({
+      settings: { define },
+      log: { info: vi.fn() },
+      onInstall: vi.fn(),
+    } as unknown as Parameters<typeof plugin>[0]);
+    expect(define).toHaveBeenCalledOnce();
+    const schema = define.mock.calls[0][0];
+    expect(Object.keys(schema)).toEqual([
+      "welcome", "composerFooter", "outlineOnLeft",
+      "instantSidebar", "hideEmptySections", "threadStatus", "filledNavIcons",
+    ]);
+    for (const descriptor of Object.values(schema)) {
+      expect(descriptor).toMatchObject({ type: "boolean", default: false });
+    }
   });
 });

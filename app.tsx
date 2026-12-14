@@ -13,13 +13,21 @@ import "./app.css";
 // Last applied options, so the attributes are on <html> as soon as the app
 // starts instead of after settings load.
 export const CACHE_KEY = "codex-theme:options";
+// Prefer the key shipped in 0.2.5; keep versioned caches in sync as well.
+const CACHE_KEYS = [CACHE_KEY, "codex-theme:options:v1"];
 
 export function readCachedOptions(storage: Pick<Storage, "getItem">): OptionValues {
-  try {
-    return enabledOptions(JSON.parse(storage.getItem(CACHE_KEY) ?? "{}"));
-  } catch {
-    return {};
+  for (const key of CACHE_KEYS) {
+    try {
+      const raw = storage.getItem(key);
+      if (raw === null) continue;
+      const values = JSON.parse(raw);
+      if (values && typeof values === "object" && !Array.isArray(values)) return enabledOptions(values);
+    } catch {
+      // Try the other key if this one is unavailable or malformed.
+    }
   }
+  return {};
 }
 
 // The content script owns the attributes on <html>. Its cleanup can run before
@@ -35,7 +43,8 @@ export function OptionAttributes() {
     const enabled = enabledOptions(values);
     applyOptions(document.documentElement, enabled);
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(enabled));
+      const serialized = JSON.stringify(enabled);
+      for (const key of CACHE_KEYS) localStorage.setItem(key, serialized);
     } catch {
       // Storage can be unavailable; the attributes still apply for this window.
     }
@@ -44,7 +53,7 @@ export function OptionAttributes() {
 }
 
 // New-thread welcome by Jaryd Diamond (bb-codex). Shown only with the
-// "Centered welcome" setting on; theme CSS lays it out.
+// "Center the new thread welcome" setting on; theme CSS lays it out.
 export function Welcome({ projectId }: PluginHomepageSectionProps) {
   const { projects } = experimental_useSidebarThreads();
   const { scope } = useComposer();

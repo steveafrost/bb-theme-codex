@@ -1,5 +1,5 @@
 /* The welcome section stays hidden unless the active Codex theme and the
-   "Centered welcome" setting both turn it on (see theme.css). */
+   "Center the new thread welcome" setting both turn it on (see theme.css). */
 [id="plugin-homepage:codex-theme:welcome"] {
   display: var(--codex-welcome-display, none);
 }
@@ -10,4 +10,19 @@
 
 [data-testid="plugin-homepage-sections"]:has(> [id="plugin-homepage:codex-theme:welcome"]:only-child) {
   display: var(--codex-homepage-display, none);
+}
+
+/* BB 0.52 supplies the Settings card, background and switches. Separate
+   conversation layout from sidebar/navigation without relying on row order
+   or changing the host's loading and error states. */
+[data-testid="plugin-detail-codex-theme"] [data-settings-anchor="Instant sidebar"] {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 1rem;
+}
+
+/* BB owns the card, switches and focus rings. Keep the small hints legible
+   against the native card, especially in Catppuccin light mode. */
+header:has(+ * [data-testid="plugin-detail-codex-theme"]) .text-subtle-foreground,
+[data-testid="plugin-detail-codex-theme"] [data-control-placement="trailing"] p[class~="text-subtle-foreground/75"] {
+  color: color-mix(in srgb, var(--foreground) 85%, transparent);
 }

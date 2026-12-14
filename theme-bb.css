@@ -140,7 +140,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
    Hide the composer bottom bar (environment chip + "new thread in this
    environment" button + context-window usage ring).
    bb has no built-in setting for this; custom theme CSS is the supported hook.
-   The "Show the bar under the composer" setting (data-codex-composer-footer)
+   The "Show the composer footer" setting (data-codex-composer-footer)
    brings the bar back without the "New thread in this environment" button.
    --------------------------------------------------------------------------- */
 :root:not([data-codex-composer-footer]) [data-follow-up-composer-footer] { display: none !important; }
