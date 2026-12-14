@@ -82,6 +82,16 @@ describe("new-thread welcome", () => {
 describe("cached options", () => {
   const storage = (value: string | null) => ({ getItem: (key: string) => (key === CACHE_KEY ? value : null) });
 
+  it("prefers the shipped cache, including an explicit all-off state", () => {
+    const getItem = (key: string) => key === "codex-theme:options" ? "{}" : '{"welcome":true}';
+    expect(readCachedOptions({ getItem })).toEqual({});
+  });
+
+  it("recovers from a malformed primary cache using the v1 snapshot", () => {
+    const getItem = (key: string) => key === CACHE_KEY ? "bad json" : '{"welcome":true,"unknown":true}';
+    expect(readCachedOptions({ getItem })).toEqual({ welcome: true });
+  });
+
   it("returns only enabled, known options", () => {
     expect(readCachedOptions(storage(JSON.stringify({ welcome: true, threadStatus: false, bogus: true })))).toEqual({
       welcome: true,
@@ -145,6 +155,26 @@ describe("option attributes", () => {
     commit();
     expect([...attributes]).toEqual(["data-codex-welcome"]);
     expect(JSON.parse(cache.get(CACHE_KEY)!)).toEqual({ welcome: true });
+  });
+
+  it("uses the v1 cache before paint and refreshes both keys from BB", () => {
+    cache.set("codex-theme:options:v1", JSON.stringify({ threadStatus: true }));
+    const cleanup = mount();
+    expect([...attributes]).toEqual(["data-codex-thread-status"]);
+    commit();
+    expect([...attributes]).toEqual(["data-codex-thread-status"]);
+    state.settings = { values: { composerFooter: true }, isLoading: false };
+    commit();
+    expect([...attributes]).toEqual(["data-codex-composer-footer"]);
+    for (const key of ["codex-theme:options", "codex-theme:options:v1"]) {
+      expect(JSON.parse(cache.get(key)!)).toEqual({ composerFooter: true });
+    }
+    cleanup();
+    state.settings = { values: undefined, isLoading: true };
+    mount();
+    expect([...attributes]).toEqual(["data-codex-composer-footer"]);
+    commit();
+    expect([...attributes]).toEqual(["data-codex-composer-footer"]);
   });
 
   it("still applies the settings when storage fails", () => {

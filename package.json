@@ -18,7 +18,7 @@
   },
   "bb": {
     "name": "Codex Theme",
-    "description": "The OpenAI Codex / ChatGPT desktop look: system-font typography at 430 weight, Codex surfaces and menus, a 26px composer with the Codex send arrow, and a roomier left rail. Pick Catppuccin or BB colors, and turn on optional changes in the plugin settings.",
+    "description": "Bring the Codex layout and typography to BB. These options apply when you select Codex or Codex (BB colors) in Settings → Appearance → Palette.",
     "branding": {
       "icon": "./assets/icon.svg"
     },

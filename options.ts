@@ -3,43 +3,42 @@
 // theme-bb.css apply the matching block. All default to off, which keeps the
 // original Codex Theme look.
 export const OPTIONS = {
+  // New threads and conversation layout
   welcome: {
     attribute: "data-codex-welcome",
-    label: "Centered welcome on new threads",
-    description:
-      "A BB logo and \"What should we build in <project>?\" above a composer near the bottom of the new-thread screen. Wide windows only.",
+    label: "Center the new thread welcome",
+    description: "Show a greeting and move the composer down in windows at least 768 × 480 px.",
   },
   composerFooter: {
     attribute: "data-codex-composer-footer",
-    label: "Show the bar under the composer",
-    description:
-      "Keep the environment chip and context ring under the composer, without the \"New thread in this environment\" button.",
-  },
-  filledNavIcons: {
-    attribute: "data-codex-filled-nav-icons",
-    label: "Filled icon for the selected rail item",
-    description: "High-contrast, filled glyph for the current page in the navigation rail.",
+    label: "Show the composer footer",
+    description: "Show the environment and context ring below replies, without the new thread button.",
   },
   outlineOnLeft: {
     attribute: "data-codex-outline-left",
-    label: "Thread outline on the left",
-    description: "Place the thread outline on the left of the chat, opening toward the messages.",
+    label: "Move the thread outline left",
+    description: "BB’s built-in outline opens toward the messages.",
   },
+  // Sidebar and navigation
   instantSidebar: {
     attribute: "data-codex-instant-sidebar",
     label: "Instant sidebar",
-    description: "Open and close the sidebar, and expand its sections, without animation.",
+    description: "Skip animations when opening or closing the sidebar and its sections.",
   },
   hideEmptySections: {
     attribute: "data-codex-hide-empty-sections",
     label: "Hide empty sidebar sections",
-    description: "Hide expanded sidebar sections that have no threads, as Codex does. Collapsed sections keep their header.",
+    description: "Collapsed sections keep their headings.",
   },
   threadStatus: {
     attribute: "data-codex-thread-status",
-    label: "Dot and ring thread indicators",
-    description:
-      "Replace the thread list's indicators with Codex's: a blue dot for unread finished threads and a spinning ring for working ones.",
+    label: "Use thread status dots and rings",
+    description: "In BB’s thread list, blue dots mark unread finished threads. Rings mark work in progress.",
+  },
+  filledNavIcons: {
+    attribute: "data-codex-filled-nav-icons",
+    label: "Fill the active navigation icon",
+    description: "Highlight the current page in the navigation rail.",
   },
 } as const;
 
