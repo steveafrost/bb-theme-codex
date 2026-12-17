@@ -1,6 +1,6 @@
 {
   "codeTheme": {
-    "dark": "catppuccin-mocha",
-    "light": "catppuccin-latte"
+    "dark": "./syntax/codex-dark.json",
+    "light": "./syntax/codex-light.json"
   }
 }

@@ -1,0 +1,103 @@
+{
+  "name": "Codex Light",
+  "type": "light",
+  "colors": {
+    "editor.background": "#ffffff",
+    "editor.foreground": "#0d0d0d"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "comment",
+        "punctuation",
+        "variable.parameter",
+        "keyword.operator",
+        "meta.brace",
+        "meta.tag"
+      ],
+      "settings": {
+        "foreground": "#666666"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "constant.other.symbol",
+        "punctuation.definition.string",
+        "markup.inserted"
+      ],
+      "settings": {
+        "foreground": "#008809"
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "identifier",
+        "constant",
+        "support.variable",
+        "support.constant",
+        "meta.object-literal.key",
+        "entity.name.namespace",
+        "markup.changed"
+      ],
+      "settings": {
+        "foreground": "#bd5800"
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage",
+        "entity.name.tag",
+        "meta.selector",
+        "markup.heading",
+        "markup.deleted",
+        "keyword.operator.new",
+        "keyword.operator.delete"
+      ],
+      "settings": {
+        "foreground": "#d53538"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "entity.name.type",
+        "entity.name.class",
+        "support.function",
+        "support.type",
+        "support.class",
+        "storage.type",
+        "variable.function",
+        "meta.function-call"
+      ],
+      "settings": {
+        "foreground": "#751ed9"
+      }
+    },
+    {
+      "scope": [
+        "constant.language",
+        "constant.numeric",
+        "constant.character.escape",
+        "entity.other.attribute-name",
+        "keyword.operator.arithmetic",
+        "keyword.operator.assignment",
+        "keyword.operator.comparison",
+        "keyword.operator.logical"
+      ],
+      "settings": {
+        "foreground": "#0071ea"
+      }
+    },
+    {
+      "scope": [
+        "string.regexp"
+      ],
+      "settings": {
+        "foreground": "#001bcb"
+      }
+    }
+  ]
+}

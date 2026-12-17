@@ -1,9 +1,7 @@
 /* Codex Theme for bb: https://github.com/steveafrost/bb-theme-codex
 
-   This file is the "Codex" theme and the source for "Codex (BB colors)".
-   theme-bb.css is generated from it by `npm run build:themes`, which swaps each
-   `@region` below for the block of the same name in palettes/bb.css. Edit this
-   file, never theme-bb.css.
+   This is the shared layout. Run `npm run build:themes` to replace each
+   @region with its counterpart in palettes/ for the other themes.
 
    Optional changes (centered welcome, filled nav icons, ...) are off unless the
    matching plugin setting adds its data-codex-* attribute to <html>; see
@@ -15,6 +13,8 @@
 :root, .light {
   --canvas: #ffffff;
   --ink: #1a1c1f;
+  /* Keep BB's prompt glyph fallbacks after the Desktop Mac fonts. */
+  --font-terminal: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, "JetBrainsMono Nerd Font Mono", "MesloLGS NF", "Symbols Nerd Font Mono", Consolas, "Liberation Mono", monospace;
   --popover: var(--canvas);
   --popover-foreground: var(--ink);
   --popover-border: color-mix(in srgb, var(--ink) 11.7%, var(--canvas));
@@ -27,91 +27,102 @@
   --destructive: #ba2623;
   --destructive-foreground: var(--canvas);
   --destructive-text: var(--destructive);
-  --warning: #df8e1d;
-  --warning-text: #b8730a;
-  --attention: #fe640b;
   --success: #00a240;
   --diff-added: var(--success);
   --diff-removed: var(--destructive);
   --pr-merged: #924ff7;
-
-  /* Terminal — official Catppuccin Latte ANSI */
-  --ansi-0:  #5c5f77;  --ansi-bg-fg-0:  #eff1f5;
-  --ansi-1:  #d20f39;  --ansi-bg-fg-1:  #eff1f5;
-  --ansi-2:  #40a02b;  --ansi-bg-fg-2:  #eff1f5;
-  --ansi-3:  #df8e1d;  --ansi-bg-fg-3:  #11111b;
-  --ansi-4:  #1e66f5;  --ansi-bg-fg-4:  #eff1f5;
-  --ansi-5:  #ea76cb;  --ansi-bg-fg-5:  #11111b;
-  --ansi-6:  #179299;  --ansi-bg-fg-6:  #eff1f5;
-  --ansi-7:  #acb0be;  --ansi-bg-fg-7:  #11111b;
-  --ansi-8:  #6c6f85;  --ansi-bg-fg-8:  #eff1f5;
-  --ansi-9:  #d20f39;  --ansi-bg-fg-9:  #eff1f5;
-  --ansi-10: #40a02b;  --ansi-bg-fg-10: #eff1f5;
-  --ansi-11: #df8e1d;  --ansi-bg-fg-11: #11111b;
-  --ansi-12: #1e66f5;  --ansi-bg-fg-12: #eff1f5;
-  --ansi-13: #ea76cb;  --ansi-bg-fg-13: #11111b;
-  --ansi-14: #179299;  --ansi-bg-fg-14: #eff1f5;
-  --ansi-15: #bcc0cc;  --ansi-bg-fg-15: #11111b;
 }
 
-/* Only override BB's derived surfaces in light mode. */
 :root:not(.dark), .light {
+  --warning: #ffc300;
+  --attention: #e25507;
+
   --sidebar: color-mix(in srgb, var(--ink) 4%, var(--canvas));
   --secondary: color-mix(in srgb, var(--ink) 4.9%, var(--canvas));
+  --border-hairline: color-mix(in srgb, var(--ink) 4.9%, var(--canvas));
   --border: color-mix(in srgb, var(--ink) 7.8%, var(--canvas));
+  --input: color-mix(in srgb, var(--ink) 11.7%, var(--canvas));
+  --surface-recessed: var(--canvas);
+  --state-hover: color-mix(in srgb, var(--ink) 9.8%, transparent);
+  --state-active: color-mix(in srgb, var(--ink) 19.6%, transparent);
+  --surface-selected: #e5f2ff;
   --sidebar-border: var(--border);
-  --ring: var(--timeline-accent);
+  /* Darken only focus to reach 3:1 on the sidebar. Keep selection stock blue. */
+  --ring: #3092ee;
+  --surface-selected-border: color-mix(in srgb, var(--timeline-accent) 35%, transparent);
   --sidebar-ring: var(--ring);
 }
 
 .dark {
-  /* Anchors: Base / Text */
-  --canvas: #1e1e2e;
-  --ink: #cdd6f4;
-  --popover: #3b3c4f;
-  --popover-foreground: #cdd6f4;
-  --popover-border: #404153;
-
-  /* Accent: Mauve */
-  --primary: #cba6f7;
-  --primary-foreground: #1e1e2e;
-  --timeline-accent: #89b4fa; /* Blue */
+  /* Desktop contrast 60. White drives the mixes, but the default theme
+     explicitly substitutes gray-fixed-150 for the text foreground. */
+  --canvas: #181818;
+  --ink: #ffffff;
+  --foreground: #dfdfdf;
+  --card-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --timeline-accent: #339cff;
   --file-accent: var(--timeline-accent);
 
-  /* Text tiers: Subtext1 / Subtext0 / Overlay1 */
-  --muted-foreground: #bac2de;
-  --readback-foreground: #a6adc8;
-  --subtle-foreground: #7f849c;
+  --card: #232323;
+  --muted: #282828; /* editor background */
+  --accent: #2d2d2d; /* control background */
+  --sidebar: #141414; /* surface under: 16% black */
+  --secondary: color-mix(in srgb, var(--ink) 5.2%, var(--canvas));
+  --popover: #363636; /* elevated primary opaque: 12.8% ink */
+  --popover-border: color-mix(in srgb, var(--ink) 15.6%, var(--popover));
+  --border-hairline: color-mix(in srgb, var(--ink) 4.2%, var(--canvas));
+  --border: color-mix(in srgb, var(--ink) 8.4%, var(--canvas));
+  --input: color-mix(in srgb, var(--ink) 15.6%, var(--canvas));
+  --surface-recessed: var(--muted);
+  --state-hover: color-mix(in srgb, var(--ink) 6.8%, transparent);
+  --state-active: color-mix(in srgb, var(--ink) 10%, transparent);
+  --surface-selected: #0d273f;
+  --surface-selected-border: color-mix(in srgb, var(--ring) 35%, transparent);
+  --sidebar-border: var(--border);
+  --ring: rgb(131 195 255 / 76%);
+  --sidebar-ring: var(--ring);
 
-  /* Semantic — lighter pastels so they read on the dark base */
-  --destructive: #f38ba8;
-  --destructive-foreground: #1e1e2e;
-  --destructive-text: #f38ba8;
-  --warning: #f9e2af;
-  --warning-text: #f9e2af;
-  --attention: #fab387;
-  --success: #a6e3a1;
-  --diff-added: #a6e3a1;
-  --diff-removed: #f38ba8;
-  --pr-merged: #cba6f7;
+  --destructive: #fa423e;
+  --destructive-foreground: var(--canvas);
+  --destructive-text: var(--destructive);
+  --success: #40c977;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive);
+  --pr-merged: #ad7bf9;
 
-  /* Terminal — official Catppuccin Mocha ANSI */
-  --ansi-0:  #45475a;  --ansi-bg-fg-0:  #cdd6f4;
-  --ansi-1:  #f38ba8;  --ansi-bg-fg-1:  #11111b;
-  --ansi-2:  #a6e3a1;  --ansi-bg-fg-2:  #11111b;
-  --ansi-3:  #f9e2af;  --ansi-bg-fg-3:  #11111b;
-  --ansi-4:  #89b4fa;  --ansi-bg-fg-4:  #11111b;
-  --ansi-5:  #f5c2e7;  --ansi-bg-fg-5:  #11111b;
-  --ansi-6:  #94e2d5;  --ansi-bg-fg-6:  #11111b;
-  --ansi-7:  #bac2de;  --ansi-bg-fg-7:  #11111b;
-  --ansi-8:  #585b70;  --ansi-bg-fg-8:  #cdd6f4;
-  --ansi-9:  #f38ba8;  --ansi-bg-fg-9:  #11111b;
-  --ansi-10: #a6e3a1;  --ansi-bg-fg-10: #11111b;
-  --ansi-11: #f9e2af;  --ansi-bg-fg-11: #11111b;
-  --ansi-12: #89b4fa;  --ansi-bg-fg-12: #11111b;
-  --ansi-13: #f5c2e7;  --ansi-bg-fg-13: #11111b;
-  --ansi-14: #94e2d5;  --ansi-bg-fg-14: #11111b;
-  --ansi-15: #a6adc8;  --ansi-bg-fg-15: #11111b;
+  --warning: #ffd240;
+  --warning-text: var(--warning);
+  --attention: #fb6a22;
+}
+
+:root, .light, .dark {
+  /* Map Desktop's light border to seams and ghost hover to sidebar rows. */
+  --border-seam: var(--border-hairline);
+  --sidebar-accent: var(--state-hover);
+
+  /* Desktop's terminal uses UI tokens, not the editor's ANSI palette.
+     Bright black uses secondary text; the other bright colors repeat. */
+  --ansi-0: var(--subtle-foreground); --ansi-bg-fg-0: #000;
+  --ansi-1: light-dark(#e02e2a, #ff6764); --ansi-bg-fg-1: light-dark(#fff, #000);
+  --ansi-2: var(--success); --ansi-bg-fg-2: #000;
+  --ansi-3: var(--warning); --ansi-bg-fg-3: #000;
+  --ansi-4: var(--timeline-accent); --ansi-bg-fg-4: #000;
+  --ansi-5: #924ff7; --ansi-bg-fg-5: #fff;
+  --ansi-6: var(--ansi-4); --ansi-bg-fg-6: #000;
+  --ansi-7: var(--foreground); --ansi-bg-fg-7: var(--canvas);
+  --ansi-8: var(--muted-foreground); --ansi-bg-fg-8: var(--canvas);
+  --ansi-9: var(--ansi-1); --ansi-bg-fg-9: var(--ansi-bg-fg-1);
+  --ansi-10: var(--ansi-2); --ansi-bg-fg-10: #000;
+  --ansi-11: var(--ansi-3); --ansi-bg-fg-11: #000;
+  --ansi-12: var(--ansi-4); --ansi-bg-fg-12: #000;
+  --ansi-13: var(--ansi-5); --ansi-bg-fg-13: #fff;
+  --ansi-14: var(--ansi-6); --ansi-bg-fg-14: #000;
+  --ansi-15: var(--ansi-7); --ansi-bg-fg-15: var(--canvas);
 }
 /* @endregion palette */
 
@@ -205,13 +216,14 @@ body {
   --readback-foreground: var(--muted-foreground);
   --subtle-foreground: color-mix(in srgb, var(--ink) 49.5%, transparent);
   --codex-sidebar-foreground: color-mix(in srgb, var(--ink) 85%, transparent);
-  --codex-placeholder: color-mix(in srgb, var(--ink) 38%, transparent);
+  --codex-placeholder: var(--subtle-foreground);
 }
 :root.dark, .dark {
-  --muted-foreground: color-mix(in srgb, var(--ink) 65%, transparent);      /* Codex --color-text-secondary */
-  --readback-foreground: color-mix(in srgb, var(--ink) 65%, transparent);   /* --color-text-secondary */
-  --subtle-foreground: color-mix(in srgb, var(--ink) 55.8%, transparent);   /* Codex textForegroundTertiary */
-  --codex-sidebar-foreground: color-mix(in srgb, var(--ink) 85%, transparent);
+  /* Secondary: .65 + .1 × .6. Tertiary: .42 + .13 × .6. */
+  --muted-foreground: color-mix(in srgb, var(--ink) 71%, transparent);
+  --readback-foreground: var(--muted-foreground);
+  --subtle-foreground: color-mix(in srgb, var(--ink) 49.8%, transparent);
+  --codex-sidebar-foreground: color-mix(in srgb, var(--foreground) 85%, transparent);
   --codex-placeholder: color-mix(in srgb, var(--ink) 38%, transparent);
 }
 :root, .light, .dark {
@@ -238,9 +250,9 @@ body {
 }
 
 /* Codex does not fade settled tool/activity rows; bb dims them to 40% */
-span.inline-flex.opacity-40:has(.text-subtle-foreground),
-div.rounded-md.text-muted-foreground.opacity-40 { opacity: 1; }
-.ProseMirror p.is-editor-empty::before { color: var(--codex-placeholder); opacity: 1; }
+:where([data-timeline-row-id], [data-timeline-row-list]) span.inline-flex.opacity-40:has(.text-subtle-foreground),
+:where([data-timeline-row-id], [data-timeline-row-list]) div.rounded-md.text-muted-foreground.opacity-40 { opacity: 1; }
+[data-promptbox] .ProseMirror p.is-editor-empty::before { color: var(--codex-placeholder); opacity: 1; }
 /* Codex composer: model name in primary ink, reasoning level ("Medium") tertiary */
 button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span.contents > span.truncate { color: var(--foreground); }
 /* Codex activity rows ("Ran commands", "Command declined…") render at 60% ink; "Worked for" stays tertiary */
@@ -250,10 +262,10 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
 [class~="group/timeline-row"] button.text-muted-foreground:not(:hover),
 [class~="group/timeline-row"] button.text-muted-foreground:not(:hover) .text-subtle-foreground { color: var(--codex-tool-row); }
 [class~="group/timeline-row"] button:not(:hover) span[title^="Worked for"] .text-subtle-foreground { color: var(--subtle-foreground); }
-span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
-:is(button, div).items-center.overflow-hidden.text-left.text-sm.text-muted-foreground:not(:hover),
-:is(button, div).items-center.overflow-hidden.text-left.text-sm.text-muted-foreground:not(:hover) :is(.text-muted-foreground, .text-subtle-foreground, .text-readback-foreground, .text-foreground) { color: var(--codex-tool-row); }
-:is(button, div).items-center.overflow-hidden.text-left.text-sm:not(:hover) span[title^="Worked for"] .text-subtle-foreground { color: var(--subtle-foreground); }
+:where([data-timeline-row-id], [data-timeline-row-list]) span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
+:where([data-timeline-row-id], [data-timeline-row-list]) :is(button, div).items-center.overflow-hidden.text-left.text-sm.text-muted-foreground:not(:hover),
+:where([data-timeline-row-id], [data-timeline-row-list]) :is(button, div).items-center.overflow-hidden.text-left.text-sm.text-muted-foreground:not(:hover) :is(.text-muted-foreground, .text-subtle-foreground, .text-readback-foreground, .text-foreground) { color: var(--codex-tool-row); }
+:where([data-timeline-row-id], [data-timeline-row-list]) :is(button, div).items-center.overflow-hidden.text-left.text-sm:not(:hover) span[title^="Worked for"] .text-subtle-foreground { color: var(--subtle-foreground); }
 
 /* ---------------------------------------------------------------------------
    Hide the composer bottom bar (environment chip + "new thread in this
@@ -278,39 +290,14 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   display: none !important;
 }
 
-/* ---------------------------------------------------------------------------
-   Use the send indicator arrow from Codex / ChatGPT for the send button.
-   Only the CornerDownLeft send icon is replaced; every other action icon
-   (stop, voice input Mic, MessageSquarePlus, spinner) keeps its own shape.
-   --------------------------------------------------------------------------- */
-:is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer]) :is([data-icon="CornerDownLeft"] svg, svg[data-icon="CornerDownLeft"]) {
+/* Restyle BB's send glyph, never other return icons in the conversation.
+   The icon root can be an SVG or a wrapper. Keep its intrinsic size and
+   accessible name; a changed icon name falls back to BB's own glyph. */
+:is([data-promptbox-submit-action][type="submit"], [data-promptbox-voice-controls]) [data-icon="CornerDownLeft"]:not([data-plugin-icon-asset]) {
   background-color: currentColor !important;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M9.31697%203.08317C9.71331%202.75987%2010.2857%202.76021%2010.6822%203.08317L10.7652%203.15739L16.3033%208.69645C16.563%208.95614%2016.563%209.37718%2016.3033%209.63688C16.0436%209.89642%2015.6225%209.89653%2015.3629%209.63688L10.6656%204.93864V16.6662C10.6656%2017.0333%2010.3676%2017.331%2010.0006%2017.3312C9.6333%2017.3312%209.33553%2017.0334%209.33553%2016.6662V4.93669L4.63728%209.63688C4.37759%209.89658%203.95558%209.89658%203.69588%209.63688C3.43668%209.37726%203.43664%208.95604%203.69588%208.69645L9.23494%203.15739L9.31697%203.08317Z%22/%3E%3C/svg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M9.31697%203.08317C9.71331%202.75987%2010.2857%202.76021%2010.6822%203.08317L10.7652%203.15739L16.3033%208.69645C16.563%208.95614%2016.563%209.37718%2016.3033%209.63688C16.0436%209.89642%2015.6225%209.89653%2015.3629%209.63688L10.6656%204.93864V16.6662C10.6656%2017.0333%2010.3676%2017.331%2010.0006%2017.3312C9.6333%2017.3312%209.33553%2017.0334%209.33553%2016.6662V4.93669L4.63728%209.63688C4.37759%209.89658%203.95558%209.89658%203.69588%209.63688C3.43668%209.37726%203.43664%208.95604%203.69588%208.69645L9.23494%203.15739L9.31697%203.08317Z%22/%3E%3C/svg%3E") !important;
-  -webkit-mask-repeat: no-repeat !important;
-  mask-repeat: no-repeat !important;
-  -webkit-mask-position: center !important;
-  mask-position: center !important;
-  -webkit-mask-size: contain !important;
-  mask-size: contain !important;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M9.31697%203.08317C9.71331%202.75987%2010.2857%202.76021%2010.6822%203.08317L10.7652%203.15739L16.3033%208.69645C16.563%208.95614%2016.563%209.37718%2016.3033%209.63688C16.0436%209.89642%2015.6225%209.89653%2015.3629%209.63688L10.6656%204.93864V16.6662C10.6656%2017.0333%2010.3676%2017.331%2010.0006%2017.3312C9.6333%2017.3312%209.33553%2017.0334%209.33553%2016.6662V4.93669L4.63728%209.63688C4.37759%209.89658%203.95558%209.89658%203.69588%209.63688C3.43668%209.37726%203.43664%208.95604%203.69588%208.69645L9.23494%203.15739L9.31697%203.08317Z%22/%3E%3C/svg%3E") center / contain no-repeat !important;
 }
 
-:is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer]) :is([data-icon="CornerDownLeft"] :is(path, polyline), svg[data-icon="CornerDownLeft"] :is(path, polyline)) {
-  display: none !important;
-}
-
-/* Non-send submit actions (e.g. MessageSquarePlus for handoff to new thread) remain unmasked */
-[data-promptbox-submit-action] :is([data-icon="MessageSquarePlus"], [data-icon="MessageSquarePlus"] svg, :has([data-icon="MessageSquarePlus"]) svg) {
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-  background-color: transparent !important;
-}
-
-[data-promptbox-submit-action] :is([data-icon="MessageSquarePlus"], :has([data-icon="MessageSquarePlus"])) :is(path, line, polyline) {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
 /* ---------------------------------------------------------------------------
    Codex composer: round corners, circular send button, compact height, colors
    --------------------------------------------------------------------------- */
@@ -373,23 +360,19 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   }
 }
 
-[data-promptbox] button[aria-label="Collapse prompt box"],
-[data-promptbox] :is([data-promptbox-expanded-only]) button[aria-label="Collapse prompt box"] {
+[data-promptbox] button[aria-label="Collapse prompt box"] {
   display: none !important;
 }
 
-/* Circular send button and send menu container */
-:is([data-promptbox-send-menu], [class~="group/send"], [data-promptbox-submit-action]) {
-  border-radius: 9999px !important;
-}
-
-:is([data-promptbox-send-menu], [class~="group/send"]) {
+/* BB owns the split menu, focus and click targets. */
+[data-promptbox-send-menu] {
   border-radius: 9999px !important;
   overflow: hidden !important;
 }
 
-/* Circular send and handoff submit button */
-[data-promptbox-submit-action] {
+/* Never squeeze a new labeled action into an icon-only circle. */
+[data-promptbox-submit-action]:not(:has([data-promptbox-submit-label])),
+[data-promptbox-submit-action][aria-label]:not([aria-label=""]):has([data-icon="MessageSquarePlus"], [data-icon="CornerDownLeft"]) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -404,8 +387,8 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   flex-shrink: 0 !important;
 }
 
-/* Hide submit action text label (e.g. "New thread") so handoff button stays a clean circular icon button without clipping */
-[data-promptbox-submit-action] [data-promptbox-submit-label] {
+/* Keep a visible label unless BB provides a known glyph and an accessible name. */
+[data-promptbox-submit-action][aria-label]:not([aria-label=""]):has([data-icon="MessageSquarePlus"], [data-icon="CornerDownLeft"]) [data-promptbox-submit-label] {
   display: none !important;
 }
 
@@ -468,8 +451,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 /* ---------------------------------------------------------------------------
    Codex Context Menus & Dropdown Menus:
    - 16px rounded corners (matching Codex --menu-radius: var(--radius-2xl))
-   - Elevated --popover surface and --popover-border (Codex's #3b3c4f / #404153
-     in dark mode with the Catppuccin palette)
+   - Elevated --popover surface and --popover-border
    - 10px rounded menu items (concentric geometry with 6px container padding)
    - Refined hover states, subtle dividers, and destructive item styling
    --------------------------------------------------------------------------- */
@@ -494,7 +476,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   padding-inline: 10px !important;
   margin: 1px 0 !important;
   font-size: 0.8125rem !important; /* 13px in Codex scale */
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   transition: background-color 0.1s ease, color 0.1s ease !important;
 }
 
@@ -511,7 +493,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 :is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is(:hover, :focus, [data-highlighted], [data-state="open"]) {
   background-color: color-mix(in srgb, var(--ink) 10%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* Destructive items (e.g. Delete) stay red and get a soft red background on hover */
@@ -574,7 +556,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   border-color: var(--popover-border) !important;
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 4%, var(--popover)) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 :root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is(input, [role="combobox"])::placeholder {
@@ -605,18 +587,18 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 /* Model choices: search results are options; the default list and "More
    models" rows are buttons that end in a Check icon. Hover, focus and the
    keyboard-active row get a restrained highlight. */
-:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is(:hover, :focus-visible, [data-highlighted], [aria-selected="true"]) {
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has([data-icon="Check"])):is(:hover, :focus-visible, [data-highlighted], [aria-selected="true"]) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 9%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* The model in use (its Check icon is visible) keeps a subtle neutral
    highlight, as in Codex: no accent color and no left bar. */
-:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100)) {
+:root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has([data-icon="Check"])):is([data-selected="true"], [data-state="checked"], :has([data-icon="Check"].opacity-100)) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 6%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -650,7 +632,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 [data-sonner-toaster] {
   --normal-bg: var(--popover) !important;
   --normal-border: var(--popover-border) !important;
-  --normal-text: var(--ink) !important;
+  --normal-text: var(--foreground) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -715,7 +697,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   background-color: var(--popover) !important;
   border: 1px solid var(--popover-border) !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   overflow: hidden !important;
 }
 
@@ -730,7 +712,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   background-color: var(--popover) !important;
   border: 1px solid var(--popover-border) !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   padding: 14px 16px !important;
 }
 
@@ -749,7 +731,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   font-size: 0.875rem !important; /* 14px */
   font-weight: 500 !important;
   line-height: 1.4 !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 [data-sonner-toast] :is([data-description], [data-testid="app-toast-description"]) {
@@ -765,7 +747,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 
 [data-sonner-toast] [data-description] button:hover,
 [data-sonner-toast] [data-testid="app-toast-description"] button:hover {
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* Close button on notifications */
@@ -779,7 +761,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 
 [data-sonner-toast] :is([data-close-button], button:has(svg.size-3\.5)):hover {
   background-color: color-mix(in srgb, var(--ink) 12%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   border-color: transparent !important;
 }
 
@@ -795,7 +777,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 /* Undo / cancel / link button */
 [data-sonner-toast] :is([data-cancel], button.underline) {
   background-color: transparent !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   text-decoration: underline !important;
   text-underline-offset: 3px !important;
   padding: 2px 6px !important;
@@ -1005,7 +987,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
    --------------------------------------------------------------------------- */
 /* Highlight selected navigation; only closed shapes receive a fill. */
 :root[data-codex-filled-nav-icons] [data-testid="app-nav-rail"] button[aria-current="page"] {
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 :root.dark[data-codex-filled-nav-icons] [data-testid="app-nav-rail"] button[aria-current="page"] {
@@ -1066,7 +1048,6 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 @media (min-width: 768px) and (min-height: 480px) {
   :root[data-codex-welcome] {
     --codex-welcome-display: flex;
-    --codex-homepage-display: contents;
   }
 
   :root[data-codex-welcome] [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"] > [id="plugin-homepage:codex-theme:welcome"]) {

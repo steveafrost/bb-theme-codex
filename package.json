@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-codex-theme",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "description": "A bb palette that brings the OpenAI Codex / ChatGPT desktop app's look: typography, surfaces, composer geometry, and rail sizing.",
   "keywords": [
     "bb",
@@ -27,11 +27,11 @@
       {
         "id": "codex",
         "name": "Codex",
-        "description": "Codex default light colors and Catppuccin Mocha in dark mode. Both use SF Pro at 430 weight on a 14px scale, Codex surfaces and menus, the Codex send arrow, and a larger navigation rail.",
+        "description": "Codex Desktop light and dark colors with SF Pro at 430 weight on a 14px scale, Codex surfaces and menus, the Codex send arrow, and a larger navigation rail.",
         "css": "./theme.css",
         "codeTheme": {
-          "dark": "catppuccin-mocha",
-          "light": "catppuccin-latte"
+          "dark": "./syntax/codex-dark.json",
+          "light": "./syntax/codex-light.json"
         }
       },
       {
@@ -53,6 +53,7 @@
     "theme.css",
     "theme-bb.css",
     "theme.json",
+    "syntax/",
     "palettes/",
     "scripts/",
     "assets/",
@@ -72,10 +73,11 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.157",
+    "@get-bb/plugin-sdk": "0.6.255",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "postcss": "8.5.32",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^5.9.3",

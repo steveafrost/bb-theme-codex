@@ -1,54 +1,50 @@
 # Codex Theme for bb
 
-A bb palette bringing visual and layout parity with the OpenAI Codex / ChatGPT desktop app.
-
-![Codex Theme Preview](preview.png)
+Two independent bb plugins share the Codex layout, spacing, and seven optional switches.
+**Codex Theme** uses the default Codex Desktop colors. [**Catppuccin Theme**](catppuccin-theme/) uses Latte in light mode and Mocha in dark mode.
 
 ## Features
 
 - **Codex / ChatGPT Typography**: Uses the macOS system font (`SF Pro`) matching the desktop app, with tuned `430` text weight and a 14px type scale.
-- **Codex Left Rail**: Glyphs at 20px (25px on touch) inside 34px controls (larger hover pills) with a tight 4px row gap, in a 52px rail.
+- **Codex Left Rail**: Glyphs at 18px (22.5px on touch) inside 34px controls (larger hover pills) with a tight 4px row gap, in a 52px rail.
 - **Codex Send Indicator Arrow**: Replaces the return icon (`CornerDownLeft`) with the upward send arrow from Codex (`arrow-up-lg-light-20`).
 - **Codex Composer Geometry**:
   - `26px` rounded container corners (matching Codex's `calc(var(--spacing) * 7)` radius).
   - Compact box height with symmetric padding, so text and action buttons share one centerline.
   - Circular `32px` send button (`rounded-full`).
-- **Color Parity**:
-  - Composer uses the theme's `--popover` / `--popover-border` tokens: `#3b3c4f` / `#404153` (sampled from Codex) in dark mode, light surface in light mode.
-  - Text tiers derived from `--ink` with Codex's contrast curve, so `muted`/`subtle`/`sidebar` read the way Codex renders them.
-  - Preserves native theme contrast, focus states, and disabled button behavior.
+- **Codex colors**: White canvas in light mode. In dark mode the canvas is `#181818`, the sidebar is `#141414`, and the composer is `#363636`. Default dark text is `#dfdfdf`, not the white ink used for contrast calculations.
 - **Codex Context Menus & Dropdowns**:
   - `16px` rounded container corners (matching Codex's `--menu-radius: var(--radius-2xl)`).
   - Concentric `10px` rounded menu items with tuned padding, hover states, and preserved destructive actions.
-  - `#3b3c4f` elevated surface background and `#404153` border.
 - **Codex Notification Popups**:
   - `16px` rounded toast containers matching Codex alert geometry.
-  - `#3b3c4f` elevated background, `#404153` border, and rich elevation shadow.
   - On phones the toast layer is sized to its cards and ignores taps, so a notification never blocks typing, scrolling, or the composer behind it.
   - Semantic icon accents, clean typography, and pill action buttons.
 - **Decluttered View**: Removes the top-right collapse chevron and bottom composer footer for a minimal, focused prompt area.
-- **Catppuccin Palette**: Retains full Catppuccin syntax highlighting and terminal ANSI colors.
 - **Contained wide tables**: Tables stay in the message column, scroll sideways, and fade at the right edge until the last column.
 - **Quieter menus**: Menus fade in and settle by 2px instead of zooming, and skip the animation with reduced motion.
 
-## Two palettes
+## Palettes
 
-The plugin adds two themes to Settings → Appearance:
+Select a palette in Settings → Appearance. Codex Theme adds the first two. Catppuccin Theme adds the third.
 
 | Theme | Colors | Code highlighting |
 | --- | --- | --- |
-| **Codex** (`plugin:codex-theme:codex`) | Codex default light / Catppuccin Mocha dark | Catppuccin |
+| **Codex** (`plugin:codex-theme:codex`) | Codex Desktop light / dark | Codex colors for common syntax scopes |
 | **Codex (BB colors)** (`plugin:codex-theme:codex-bb`) | BB's default light and dark palette | Pierre |
+| **Catppuccin** (`plugin:catppuccin-theme:catppuccin`) | Latte / Mocha | Catppuccin Latte / Mocha |
 
-Both share the same typography, layout, and settings below.
+The Codex colors and terminal tokens follow Desktop 26.1212.42035. BB has different UI controls, so the mapping isn't pixel-for-pixel. The code themes map the editor colors to common TextMate scopes. They don't include Desktop's language-specific rules.
 
 ## Optional changes
 
-Choose **Codex** or **Codex (BB colors)** in Settings → Appearance → Palette.
-The switches in Settings → Plugins → Codex Theme are off by default. Changes apply
-immediately to either palette. Switching away keeps your choices for next time.
+Open Settings → Plugins → Codex Theme or Catppuccin Theme. All switches default to off.
+Catppuccin also has an **Accent color** dropdown. Choose one of 14 colors (default: Mauve). The shade follows light and dark mode.
 
-From the CLI, use `bb plugin config codex-theme set <key> true` (or `false` to turn it off).
+The two Codex palettes share settings. Catppuccin keeps its own settings, even when you install both plugins.
+If you used Mocha in an earlier Codex release, install Catppuccin and set its switches separately.
+
+From the CLI, use `bb plugin config codex-theme set <key> true` or substitute `catppuccin-theme`. Use `false` to turn it off.
 
 | Setting | Key | What it does |
 | --- | --- | --- |
@@ -67,20 +63,15 @@ The BB colors palette, the optional changes, the table and menu refinements come
 
 ### As a plugin (recommended)
 
-Install from the marketplace, or straight from this repository:
+Install either plugin or both:
 
 ```bash
 bb plugin install git:https://github.com/steveafrost/bb-theme-codex.git --yes
+bb plugin install git:https://github.com/steveafrost/bb-theme-codex.git --subdirectory catppuccin-theme --yes
 ```
 
-Installing activates the palette on its own: the plugin's `onInstall` hook runs
-once after a fresh install and selects it. If you were already on a non-default
-palette the hook leaves your choice alone, and `bb theme set
-plugin:codex-theme:codex` (or `plugin:codex-theme:codex-bb` for BB colors) switches
-whenever you want.
-
-The plugin registers the palette as **Codex** and survives bb upgrades, because bb
-rebuilds it from source on install. Update with `bb plugin update codex-theme`.
+Each fresh install selects its palette only if you still use BB's default.
+To switch later, use Settings → Appearance or `bb theme set` with an ID from the table above.
 
 ### As a custom theme directory
 
@@ -103,7 +94,8 @@ that drifts the moment one is updated without the other.
 ## Updating
 
 ```bash
-bb plugin update codex-theme     # plugin install
+bb plugin update codex-theme
+bb plugin update catppuccin-theme
 git -C ~/.bb/theme/Codex pull    # custom theme directory
 ```
 
@@ -135,7 +127,7 @@ the default branch, not a range, and has always tracked `main`.
 ## Reset / Uninstall
 
 ```bash
-bb plugin remove codex-theme     # plugin install
+bb plugin remove codex-theme     # or catppuccin-theme
 bb theme reset                   # back to the default theme
 ```
 
@@ -143,17 +135,18 @@ bb theme reset                   # back to the default theme
 
 | Path | Purpose |
 | --- | --- |
-| `theme.css` | The Codex theme: palette, layout, and the optional blocks. The source for both themes. |
-| `palettes/bb.css` | BB colors replacements for each `/* @region */` block in `theme.css`. |
+| `theme.css` | The Codex theme: palette, layout, and the optional blocks. The layout source for all three palettes. |
+| `palettes/bb.css` / `palettes/catppuccin.css` | Replacements for each `/* @region */` block in `theme.css`. |
+| `catppuccin-theme/` | Standalone plugin. Edit its manifest, icon, README, and accent setting (`options.ts`) here. Generate its other files from the root. |
+| `scripts/syntax.mjs` | Codex syntax colors and scope mappings. Generates `syntax/*.json`. |
 | `theme-bb.css` | Generated **Codex (BB colors)** theme. Do not edit; run `npm run build:themes`. |
 | `options.ts` | The optional changes: setting keys, labels, and the `data-codex-*` attribute each one sets on `<html>`. |
 | `server.ts` | Declares the settings. |
 | `app.tsx` / `app.css` | Mirrors the settings onto `<html>` (cached so they apply at startup) and renders the new-thread welcome. |
 | `bb-logo.ts` | BB's logo for the welcome. |
-| `theme.json` | Code-theme pairing for the custom-theme-directory install (Catppuccin Mocha / Latte). |
+| `theme.json` | Code-theme pairing for the custom-theme-directory install (same JSON files as the plugin). |
 | `package.json` | Plugin manifest: both `bb.themes`, `bb.server`, and `bb.app`. |
 | `assets/icon.svg` | Plugin icon shown in bb's plugin list and the marketplace. |
-| `preview.png` | Preview screenshot used by this README and the marketplace listing. |
 
 Custom theme CSS is injected unlayered, so it beats bb's `@layer base` defaults and
 no bb source change is ever needed. An optional change is a block in `theme.css`
@@ -163,10 +156,13 @@ whose selectors all start with `:root[data-codex-<name>]`, plus an entry in
 ## Development
 
 ```bash
-npm install
-npm run build:themes   # regenerate theme-bb.css after editing theme.css or palettes/bb.css
+npm ci
+npm run build:themes             # regenerate both variants and the syntax files
+node scripts/build-themes.mjs --check
 npm run typecheck
-npm test               # includes a check that theme-bb.css is up to date
+npm test
 bb plugin build
-bb plugin reload codex-theme
+(cd catppuccin-theme && bb plugin build)
 ```
+
+Commit generated files with their sources. BB can build the Catppuccin subdirectory alone, without a checkout of the parent or a generation step.
