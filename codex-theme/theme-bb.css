@@ -61,6 +61,34 @@ body {
   }
 }
 
+/* Desktop shows ten thread rows per 320px, including the gaps. BB
+   owns the row measurements and the larger targets for touch. */
+@media (pointer: fine) {
+  :root { --bb-sidebar-row-height: 1.875rem; }
+  [data-bb-plugin="thread-list"] .bb-sidebar-hover-actions-row {
+    border-radius: 0.5rem;
+  }
+}
+
+/* Let long prompts fill roughly three quarters of the conversation.
+   BB uses an empty column value for sent messages and "assistant" for replies. */
+[data-message-column=""] > [class~="group/message"] {
+  max-width: 77%;
+}
+[data-message-column] [data-markdown-preview] {
+  line-height: 1.5;
+}
+
+[data-message-column=""] .bg-surface-recessed.border-border-seam {
+  border-radius: 1rem;
+  border-color: transparent;
+  padding: 0.5rem 0.75rem;
+}
+
+[data-markdown-preview] .bg-surface-recessed:has(> pre.bb-code-highlight) {
+  border-radius: 0.625rem;
+}
+
 /* Codex sidebar section labels ("Pinned", "Projects") use the same 14px as rows */
 [data-sidebar="group-label"] { font-size: 0.875rem; }
 
@@ -120,8 +148,10 @@ body {
 :where([data-timeline-row-id], [data-timeline-row-list]) span.inline-flex.opacity-40:has(.text-subtle-foreground),
 :where([data-timeline-row-id], [data-timeline-row-list]) div.rounded-md.text-muted-foreground.opacity-40 { opacity: 1; }
 [data-promptbox] .ProseMirror p.is-editor-empty::before { color: var(--codex-placeholder); opacity: 1; }
-/* Codex composer: model name in primary ink, reasoning level ("Medium") tertiary */
-button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span.contents > span.truncate { color: var(--foreground); }
+/* Codex composer: model name in primary ink; reasoning level and chevron stay muted. */
+[data-promptbox] button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span.contents > span.truncate:not(.text-destructive-text) {
+  color: var(--foreground);
+}
 /* Codex activity rows ("Ran commands", "Command declined…") render at 60% ink; "Worked for" stays tertiary */
 /* Activity rows use BB's secondary text; "Worked for" stays tertiary. */
 :root { --codex-tool-row: var(--muted-foreground); }
@@ -168,7 +198,7 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
    Codex composer: round corners, circular send button, compact height, colors
    --------------------------------------------------------------------------- */
 :is([data-promptbox], [data-follow-up-composer] [data-promptbox]) {
-  border-radius: 26px !important;
+  border-radius: 20px !important;
   border-color: var(--popover-border) !important;
 }
 
@@ -192,8 +222,8 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
   /* 10 + one text line (28) + 10 = 48px row, same as the action row. */
   padding-top: 10px !important;
   padding-bottom: 10px !important;
-  padding-left: 18px !important;
-  padding-right: 18px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
 }
 
 [data-promptbox] [data-promptbox-editor-content],
@@ -206,8 +236,8 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
   /* 8 + 32px button + 8 = 48px row, same as the editor row. */
   padding-top: 8px !important;
   padding-bottom: 8px !important;
-  padding-left: 16px !important;
-  padding-right: 14px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
 }
 
 /* The unfocused thread composer in a container that is not compact: same rows
@@ -217,15 +247,15 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
     min-height: 42px !important;
     padding-top: 10px !important;
     padding-bottom: 10px !important;
-    padding-left: 18px !important;
-    padding-right: 18px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
   }
 
   [data-promptbox][data-promptbox-collapsed]:not([data-promptbox-compact]) [data-promptbox-action-row] {
     padding-top: 8px !important;
     padding-bottom: 8px !important;
-    padding-left: 16px !important;
-    padding-right: 14px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
   }
 }
 
@@ -984,20 +1014,23 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
   }
 
   :root[data-codex-welcome] .codex-logo {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 2.875rem;
+    height: 2.875rem;
     object-fit: contain;
     flex-shrink: 0;
+    opacity: 0.36;
   }
 
   :root.dark[data-codex-welcome] .codex-logo {
     filter: invert(1);
+    opacity: 0.44;
   }
 
   :root[data-codex-welcome] .codex-welcome > h1 {
     margin: 0;
-    font-size: clamp(1.5rem, 3.8cqw, 2rem);
+    font-size: clamp(1.5rem, 3.8cqw, 1.875rem);
     line-height: 1.25;
+    letter-spacing: -0.02em;
     font-weight: 430;
     text-wrap: balance;
     overflow-wrap: anywhere;

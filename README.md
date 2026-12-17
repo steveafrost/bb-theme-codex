@@ -9,10 +9,10 @@ Two independent bb plugins share the Codex layout, spacing, and seven optional s
 - **Codex Left Rail**: Glyphs at 18px (22.5px on touch) inside 34px controls (larger hover pills) with a tight 4px row gap, in a 52px rail.
 - **Codex Send Indicator Arrow**: Replaces the return icon (`CornerDownLeft`) with the upward send arrow from Codex (`arrow-up-lg-light-20`).
 - **Codex Composer Geometry**:
-  - `26px` rounded container corners (matching Codex's `calc(var(--spacing) * 7)` radius).
+  - `20px` rounded corners and a soft shadow.
   - Compact box height with symmetric padding, so text and action buttons share one centerline.
   - Circular `32px` send button (`rounded-full`).
-- **Codex colors**: White canvas in light mode. In dark mode the canvas is `#181818`, the sidebar is `#141414`, and the composer is `#363636`. Default dark text is `#dfdfdf`, not the white ink used for contrast calculations.
+- **Codex colors**: White canvas, `#fefefe` sidebar with a `#f2f2f2` divider, and neutral message bubbles in light mode. In dark mode the canvas is `#181818`, the sidebar is `#141414`, and the composer is `#363636`. Default dark text is `#dfdfdf`, not the white ink used for contrast calculations.
 - **Codex Context Menus & Dropdowns**:
   - `16px` rounded container corners (matching Codex's `--menu-radius: var(--radius-2xl)`).
   - Concentric `10px` rounded menu items with tuned padding, hover states, and preserved destructive actions.
@@ -26,12 +26,11 @@ Two independent bb plugins share the Codex layout, spacing, and seven optional s
 
 ## Palettes
 
-Select a palette in Settings → Appearance. Codex Theme adds the first two. Catppuccin Theme adds the third.
+Select a palette in Settings → Appearance. Each plugin adds one entry. Choose the Catppuccin entry marked `catppuccin-theme` rather than BB’s built-in palette.
 
 | Theme | Colors | Code highlighting |
 | --- | --- | --- |
 | **Codex** (`plugin:codex-theme:codex`) | Codex Desktop light / dark | Codex colors for common syntax scopes |
-| **Codex (BB colors)** (`plugin:codex-theme:codex-bb`) | BB's default light and dark palette | Pierre |
 | **Catppuccin** (`plugin:catppuccin-theme:catppuccin`) | Latte / Mocha | Catppuccin Latte / Mocha |
 
 The Codex colors and terminal tokens follow Desktop 26.1212.42035. BB has different UI controls, so the mapping isn't pixel-for-pixel. The code themes map the editor colors to common TextMate scopes. They don't include Desktop's language-specific rules.
@@ -41,7 +40,7 @@ The Codex colors and terminal tokens follow Desktop 26.1212.42035. BB has differ
 Open Settings → Plugins → Codex Theme or Catppuccin Theme. All switches default to off.
 Catppuccin also has an **Accent color** dropdown. Choose one of 14 colors (default: Mauve). The shade follows light and dark mode.
 
-The two Codex palettes share settings. Catppuccin keeps its own settings, even when you install both plugins.
+Each plugin keeps its own settings.
 If you used Mocha in an earlier Codex release, install Catppuccin and set its switches separately.
 
 From the CLI, use `bb plugin config codex-theme set <key> true` or substitute `catppuccin-theme`. Use `false` to turn it off.
@@ -56,7 +55,7 @@ From the CLI, use `bb plugin config codex-theme set <key> true` or substitute `c
 | Use thread status dots and rings | `threadStatus` | In BB’s thread list, blue dots mark unread finished threads. Rings mark work in progress. |
 | Fill the active navigation icon | `filledNavIcons` | Highlight the current page in the navigation rail. |
 
-The BB colors palette, the optional changes, the table and menu refinements come from
+The optional changes and the table and menu refinements come from
 [Jaryd Diamond](https://github.com/jarydo)'s bb-codex fork, folded back in as options.
 
 ## Installation
@@ -98,6 +97,8 @@ bb plugin update codex-theme
 bb plugin update catppuccin-theme
 git -C ~/.bb/theme/Codex pull    # custom theme directory
 ```
+
+If you used **Codex (BB colors)**, select **Codex** in Settings → Appearance after the update. Version 0.3.1 removes the extra palette.
 
 Existing Git installs keep their original source, tag prefix and version range. Root installs still load Codex. A range such as `^0.1.0` does not include 0.2 or later. Save your settings with `bb plugin config codex-theme --json` before you remove a plugin to switch sources. Removal deletes its settings.
 

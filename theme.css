@@ -37,8 +37,10 @@
   --warning: #ffc300;
   --attention: #e25507;
 
-  --sidebar: color-mix(in srgb, var(--ink) 4%, var(--canvas));
+  /* Measured light Codex sidebar (#fefefe) and hairline divider (#f2f2f2). */
+  --sidebar: #fefefe;
   --secondary: color-mix(in srgb, var(--ink) 4.9%, var(--canvas));
+  --muted: color-mix(in srgb, var(--ink) 6%, var(--canvas));
   --border-hairline: color-mix(in srgb, var(--ink) 4.9%, var(--canvas));
   --border: color-mix(in srgb, var(--ink) 7.8%, var(--canvas));
   --input: color-mix(in srgb, var(--ink) 11.7%, var(--canvas));
@@ -46,11 +48,11 @@
   --state-hover: color-mix(in srgb, var(--ink) 9.8%, transparent);
   --state-active: color-mix(in srgb, var(--ink) 19.6%, transparent);
   --surface-selected: #e5f2ff;
-  --sidebar-border: var(--border);
+  --sidebar-border: #f2f2f2;
   /* Darken only focus to reach 3:1 on the sidebar. Keep selection stock blue. */
-  --ring: #3092ee;
+  --ring: #278be4;
   --surface-selected-border: color-mix(in srgb, var(--timeline-accent) 35%, transparent);
-  --sidebar-ring: var(--ring);
+  --sidebar-ring: #2587df; /* ≥3:1 against the selected thread, too. */
 }
 
 .dark {
@@ -124,6 +126,22 @@
   --ansi-14: var(--ansi-6); --ansi-bg-fg-14: #000;
   --ansi-15: var(--ansi-7); --ansi-bg-fg-15: var(--canvas);
 }
+/* Keep thread selection quieter than a pressed button. Sticky rows use
+   this same token to paint their opaque background. */
+:root:not(.dark) [data-bb-plugin="thread-list"] {
+  --state-active: #e8e8e8;
+  --sidebar-accent: #ebebeb;
+}
+
+/* Limit the two gray fills to messages, not editors or plugin panels. */
+:root:not(.dark) [data-message-column=""] .bg-surface-recessed.border-border-seam {
+  --surface-recessed: #f3f4f4;
+}
+
+:root:not(.dark) [data-markdown-preview] .bg-surface-recessed:has(> pre.bb-code-highlight) {
+  --surface-recessed: #ebebeb;
+  border-color: transparent;
+}
 /* @endregion palette */
 
 /* Fonts: match the ChatGPT / Codex desktop app (system UI font, SF Mono) */
@@ -174,6 +192,34 @@ body {
     --text-xs: 0.8125rem;                   /* 13px (bb 12px) */
     --text-xs--line-height: calc(1.125 / .8125); /* 18px */
   }
+}
+
+/* Desktop shows ten thread rows per 320px, including the gaps. BB
+   owns the row measurements and the larger targets for touch. */
+@media (pointer: fine) {
+  :root { --bb-sidebar-row-height: 1.875rem; }
+  [data-bb-plugin="thread-list"] .bb-sidebar-hover-actions-row {
+    border-radius: 0.5rem;
+  }
+}
+
+/* Let long prompts fill roughly three quarters of the conversation.
+   BB uses an empty column value for sent messages and "assistant" for replies. */
+[data-message-column=""] > [class~="group/message"] {
+  max-width: 77%;
+}
+[data-message-column] [data-markdown-preview] {
+  line-height: 1.5;
+}
+
+[data-message-column=""] .bg-surface-recessed.border-border-seam {
+  border-radius: 1rem;
+  border-color: transparent;
+  padding: 0.5rem 0.75rem;
+}
+
+[data-markdown-preview] .bg-surface-recessed:has(> pre.bb-code-highlight) {
+  border-radius: 0.625rem;
 }
 
 /* Codex sidebar section labels ("Pinned", "Projects") use the same 14px as rows */
@@ -253,8 +299,10 @@ body {
 :where([data-timeline-row-id], [data-timeline-row-list]) span.inline-flex.opacity-40:has(.text-subtle-foreground),
 :where([data-timeline-row-id], [data-timeline-row-list]) div.rounded-md.text-muted-foreground.opacity-40 { opacity: 1; }
 [data-promptbox] .ProseMirror p.is-editor-empty::before { color: var(--codex-placeholder); opacity: 1; }
-/* Codex composer: model name in primary ink, reasoning level ("Medium") tertiary */
-button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span.contents > span.truncate { color: var(--foreground); }
+/* Codex composer: model name in primary ink; reasoning level and chevron stay muted. */
+[data-promptbox] button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span.contents > span.truncate:not(.text-destructive-text) {
+  color: var(--foreground);
+}
 /* Codex activity rows ("Ran commands", "Command declined…") render at 60% ink; "Worked for" stays tertiary */
 /* @region tool-row */
 :root, .light, .dark { --codex-tool-row: color-mix(in srgb, var(--ink) 60%, transparent); }
@@ -302,13 +350,17 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
    Codex composer: round corners, circular send button, compact height, colors
    --------------------------------------------------------------------------- */
 :is([data-promptbox], [data-follow-up-composer] [data-promptbox]) {
-  border-radius: 26px !important;
+  border-radius: 20px !important;
   border-color: var(--popover-border) !important;
 }
 
 /* @region composer-surface */
 :is([data-promptbox], [data-follow-up-composer] [data-promptbox]) {
   background-color: var(--popover) !important;
+}
+
+:root:not(.dark) [data-promptbox]:not(:focus-within) {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 3%);
 }
 /* @endregion composer-surface */
 
@@ -323,8 +375,8 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
   /* 10 + one text line (28) + 10 = 48px row, same as the action row. */
   padding-top: 10px !important;
   padding-bottom: 10px !important;
-  padding-left: 18px !important;
-  padding-right: 18px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
 }
 
 [data-promptbox] [data-promptbox-editor-content],
@@ -337,8 +389,8 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
   /* 8 + 32px button + 8 = 48px row, same as the editor row. */
   padding-top: 8px !important;
   padding-bottom: 8px !important;
-  padding-left: 16px !important;
-  padding-right: 14px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
 }
 
 /* The unfocused thread composer in a container that is not compact: same rows
@@ -348,15 +400,15 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
     min-height: 42px !important;
     padding-top: 10px !important;
     padding-bottom: 10px !important;
-    padding-left: 18px !important;
-    padding-right: 18px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
   }
 
   [data-promptbox][data-promptbox-collapsed]:not([data-promptbox-compact]) [data-promptbox-action-row] {
     padding-top: 8px !important;
     padding-bottom: 8px !important;
-    padding-left: 16px !important;
-    padding-right: 14px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
   }
 }
 
@@ -1115,20 +1167,23 @@ button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"] span
   }
 
   :root[data-codex-welcome] .codex-logo {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 2.875rem;
+    height: 2.875rem;
     object-fit: contain;
     flex-shrink: 0;
+    opacity: 0.36;
   }
 
   :root.dark[data-codex-welcome] .codex-logo {
     filter: invert(1);
+    opacity: 0.44;
   }
 
   :root[data-codex-welcome] .codex-welcome > h1 {
     margin: 0;
-    font-size: clamp(1.5rem, 3.8cqw, 2rem);
+    font-size: clamp(1.5rem, 3.8cqw, 1.875rem);
     line-height: 1.25;
+    letter-spacing: -0.02em;
     font-weight: 430;
     text-wrap: balance;
     overflow-wrap: anywhere;

@@ -1,6 +1,8 @@
 # Codex Theme for BB
 
-Use Codex Desktop colors, typography and spacing in BB. Select **Codex** in Settings → Appearance for light and dark colors with matching code themes. Select **Codex (BB colors)** to keep BB's colors with the same layout.
+Use Codex Desktop colors, typography and spacing in BB. Select **Codex** in Settings → Appearance for light and dark colors with matching code themes.
+
+If you used **Codex (BB colors)**, select **Codex** after the update. Version 0.3.1 removes the extra palette.
 
 ```bash
 bb plugin install git:https://github.com/steveafrost/bb-themes.git --subdirectory codex-theme --yes

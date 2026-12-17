@@ -55,7 +55,7 @@ describe("new-thread welcome", () => {
       { id: "old", name: "Previous project", isPersonal: false },
     ];
     state.scope = { kind: "new-thread", projectId };
-    expect(renderToStaticMarkup(<Welcome projectId="old" />)).toContain("What should we build?");
+    expect(renderToStaticMarkup(<Welcome projectId="old" />)).toContain("What should we build?</h1>");
   });
 
   it("follows project picker changes without a route change", () => {

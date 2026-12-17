@@ -95,7 +95,7 @@ describe("theme files", () => {
 
   it.each([
     { mode: ":root:not(.dark), .light", hairline: 4.9, base: 7.8, heavy: 11.7, hover: 9.8, active: 19.6,
-      editor: "var(--canvas)", selected: "#e5f2ff", ring: "#3092ee" },
+      editor: "var(--canvas)", selected: "#e5f2ff", ring: "#278be4" },
     { mode: ".dark", hairline: 4.2, base: 8.4, heavy: 15.6, hover: 6.8, active: 10,
       editor: "var(--muted)", selected: "#0d273f", ring: "rgb(131 195 255 / 76%)" },
   ])("maps Desktop borders, editor and interaction states in $mode", ({ mode, hairline, base, heavy, hover, active, editor, selected, ring }) => {
@@ -105,11 +105,12 @@ describe("theme files", () => {
     }
     expect(block).toContain(`--surface-recessed: ${editor};`);
     if (mode === ".dark") expect(block).toContain("--muted: #282828;");
+    else expect(block).toContain("--muted: color-mix(in srgb, var(--ink) 6%, var(--canvas));");
     expect(block).toContain(`--state-hover: color-mix(in srgb, var(--ink) ${hover}%, transparent);`);
     expect(block).toContain(`--state-active: color-mix(in srgb, var(--ink) ${active}%, transparent);`);
     expect(block).toContain(`--surface-selected: ${selected};`);
     expect(block).toContain(`--ring: ${ring};`);
-    expect(block).toContain("--sidebar-ring: var(--ring);");
+    expect(block).toContain(mode === ".dark" ? "--sidebar-ring: var(--ring);" : "--sidebar-ring: #2587df;");
   });
 
   it("keeps sidebar hover neutral and the selection outline distinct from focus", () => {
@@ -123,12 +124,21 @@ describe("theme files", () => {
 
   it("gives light focus at least 3:1 contrast on the canvas and sidebar", () => {
     const light = regions(theme).get("palette").split("\n.dark {")[0];
-    expect(light).toContain("--sidebar: color-mix(in srgb, var(--ink) 4%, var(--canvas));");
-    const ring = light.match(/--ring: (#[\da-f]{6});/)[1];
-    // 4% #1a1c1f on white rounds to #f6f6f6.
-    for (const background of ["#ffffff", "#f6f6f6"]) {
+    expect(light).toContain("--canvas: #ffffff;");
+    expect(light).toContain("--sidebar: #fefefe;");
+    expect(light).toContain("--sidebar-border: #f2f2f2;");
+    const ring = light.match(/--sidebar-ring: (#[\da-f]{6});/)[1];
+    for (const background of ["#ffffff", "#fefefe", "#e8e8e8"]) {
       expect((luminance(background) + 0.05) / (luminance(ring) + 0.05)).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it("separates thread selection, sent text and fenced code in Codex light", () => {
+    const light = regions(theme).get("palette");
+    expect(light).toContain(':root:not(.dark) [data-bb-plugin="thread-list"] {\n  --state-active: #e8e8e8;');
+    expect(light).toContain('[data-message-column=""] .bg-surface-recessed.border-border-seam {\n  --surface-recessed: #f3f4f4;');
+    expect(light).toContain(".bg-surface-recessed:has(> pre.bb-code-highlight) {\n  --surface-recessed: #ebebeb;");
+    expect(cat).not.toContain("--state-active: #e8e8e8;");
   });
 
   it("uses tertiary ink for light placeholders without fading the sidebar or changing dark placeholders", () => {
@@ -151,8 +161,8 @@ describe("theme files", () => {
     for (const variant of [themeBb, cat]) expect(variant).not.toContain("--font-terminal:");
   });
 
-  it("pairs Codex with local editor colors in both install modes and keeps Pierre opt-in", () => {
-    const [codex, bb] = manifest.bb.themes;
+  it("pairs Codex with local editor colors in both install modes", () => {
+    const [codex] = manifest.bb.themes;
     expect(JSON.parse(read("./theme.json")).codeTheme).toEqual(codex.codeTheme);
     for (const type of ["light", "dark"]) {
       const syntax = JSON.parse(readCodex(codex.codeTheme[type]));
@@ -160,7 +170,6 @@ describe("theme files", () => {
       expect(syntax.colors["editor.background"]).toBe(type === "light" ? "#ffffff" : "#111111");
       expect(syntax.tokenColors.find((t: { scope: string[] }) => t.scope.includes("string")).settings.foreground)
         .toBe(type === "light" ? "#008809" : "#85df7b");
-      expect(bb.codeTheme[type]).toBe(`pierre-${type}`);
     }
   });
 
@@ -227,9 +236,9 @@ describe("theme files", () => {
     expect(read(file).length).toBeLessThan(256_000);
   });
 
-  it("declares both themes with existing CSS files", () => {
-    expect(manifest.bb.themes.map((t: { id: string }) => t.id)).toEqual(["codex", "codex-bb"]);
-    for (const { css } of manifest.bb.themes) expect(() => readCodex(css)).not.toThrow();
+  it("contributes one named palette per plugin", () => {
+    expect(manifest.bb.themes).toMatchObject([{ id: "codex", name: "Codex", css: "./theme.css" }]);
+    expect(catManifest.bb.themes).toMatchObject([{ id: "catppuccin", name: "Catppuccin", css: "./theme.css" }]);
   });
 });
 
@@ -330,7 +339,8 @@ describe.each([
 
   it("finds the model button by its label on every platform", () => {
     expect(css).not.toContain("aria-keyshortcuts");
-    expect(bare).toContain(`\n${trigger} span.contents > span.truncate { color: var(--foreground); }`);
+    expect(rule(`[data-promptbox] ${trigger} span.contents > span.truncate:not(.text-destructive-text)`))
+      .toContain("color: var(--foreground);");
   });
 
   it("styles only the model picker popover, not a parent dialog", () => {
@@ -433,6 +443,10 @@ describe.each([
     // The composer keeps order 2 and the welcome stays first.
     expect(block).toContain('> :not([data-testid="plugin-homepage-sections"]) {\n    order: 2;');
     expect(block).toMatch(/\[id="plugin-homepage:codex-theme:welcome"\] \{\n    flex: 1 0 12rem;\n    order: -1;/);
+    // Keep the one-line inline welcome heading and soft mark.
+    expect(block).toContain("font-weight: 430;");
+    expect(block).toContain("opacity: 0.36;");
+    expect(block).not.toContain(".codex-welcome > h1 > span");
   });
 
   it.each([
@@ -442,6 +456,11 @@ describe.each([
     const names = `svg:is(${icons.map((icon) => `[data-icon="${icon}"]`).join(", ")})`;
     const colored = bare.slice(bare.indexOf(`[data-sonner-toast] div:has(> ${names}),\n[data-sonner-toast] ${names} {`));
     expect(colored.slice(0, colored.indexOf("}"))).toContain(`color: var(--${color}) !important;`);
+  });
+
+  it("widens only sent messages and keeps the body on a 21px line at 14px", () => {
+    expect(rule('[data-message-column=""] > [class~="group/message"]')).toContain("max-width: 77%;");
+    expect(rule('[data-message-column] [data-markdown-preview]')).toContain("line-height: 1.5;");
   });
 
   it("leaves the collapsed composer's single-row layout to bb", () => {
@@ -462,6 +481,8 @@ describe.each([
     expect(editor).toContain("min-height: 42px !important;");
     expect(editor).toContain("padding-top: 10px !important;");
     expect(actions).toContain("padding-top: 8px !important;");
+    expect(editor).toContain("padding-left: 12px !important;");
+    expect(actions).toContain("padding-right: 8px !important;");
 
     // The unfocused composer gets them only outside bb's compact container.
     const query = "@container follow-up-composer not style(--follow-up-composer-container-compact: true) {\n";

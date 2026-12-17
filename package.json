@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-codex-theme",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "A bb palette that brings the OpenAI Codex / ChatGPT desktop app's look: typography, surfaces, composer geometry, and rail sizing.",
   "keywords": [
@@ -19,7 +19,7 @@
   },
   "bb": {
     "name": "Codex Theme",
-    "description": "Bring the Codex layout and typography to BB. These options apply when you select Codex or Codex (BB colors) in Settings → Appearance → Palette.",
+    "description": "Use the Codex layout, typography and syntax colors in BB, in light or dark mode.",
     "branding": {
       "icon": "./codex-theme/assets/icon.svg"
     },
@@ -33,16 +33,6 @@
         "codeTheme": {
           "dark": "./syntax/codex-dark.json",
           "light": "./syntax/codex-light.json"
-        }
-      },
-      {
-        "id": "codex-bb",
-        "name": "Codex (BB colors)",
-        "description": "The same Codex layout and typography on BB's default light and dark colors, with Pierre syntax highlighting.",
-        "css": "./codex-theme/theme-bb.css",
-        "codeTheme": {
-          "dark": "pierre-dark",
-          "light": "pierre-light"
         }
       }
     ],
