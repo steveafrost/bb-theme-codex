@@ -1,9 +1,9 @@
 # Catppuccin Theme for bb
 
-Use Catppuccin Latte in light mode and Mocha in dark mode, including code and terminal colors. This plugin shares the [Codex Theme](https://github.com/steveafrost/bb-theme-codex) layout and spacing. It doesn't require Codex Theme.
+Use Catppuccin Latte in light mode and Mocha in dark mode, including code and terminal colors. This plugin shares the [Codex Theme](https://github.com/steveafrost/bb-themes/tree/main/codex-theme) layout and spacing. It doesn't require Codex Theme.
 
 ```bash
-bb plugin install git:https://github.com/steveafrost/bb-theme-codex.git --subdirectory catppuccin-theme --yes
+bb plugin install git:https://github.com/steveafrost/bb-themes.git --subdirectory catppuccin-theme --yes
 bb theme set plugin:catppuccin-theme:catppuccin
 ```
 
@@ -13,4 +13,4 @@ In Settings → Plugins → Catppuccin Theme, choose **Accent color** for primar
 
 The plugin also has seven optional changes: the centered welcome, composer footer, left outline, instant sidebar, hidden empty sections, thread status indicators, and filled navigation icons. They start off and don't affect Codex Theme.
 
-To build this directory alone, run `bb plugin build`. To change the layout or behavior, edit the shared sources in the repository root and run `npm run build:themes` there. Edit colors in `palettes/catppuccin.css`.
+To build this directory alone, run `bb plugin build`. To change the layout or behavior, edit the shared sources in the repository root and run `npm run build:themes` there. Edit colors in `shared/palettes/catppuccin.css`.

@@ -1,7 +1,7 @@
-# Codex Theme for bb
+# BB themes
 
 Two independent bb plugins share the Codex layout, spacing, and seven optional switches.
-**Codex Theme** uses the default Codex Desktop colors. [**Catppuccin Theme**](catppuccin-theme/) uses Latte in light mode and Mocha in dark mode.
+[**Codex Theme**](codex-theme/) uses the default Codex Desktop colors. [**Catppuccin Theme**](catppuccin-theme/) uses Latte in light mode and Mocha in dark mode.
 
 ## Features
 
@@ -66,8 +66,8 @@ The BB colors palette, the optional changes, the table and menu refinements come
 Install either plugin or both:
 
 ```bash
-bb plugin install git:https://github.com/steveafrost/bb-theme-codex.git --yes
-bb plugin install git:https://github.com/steveafrost/bb-theme-codex.git --subdirectory catppuccin-theme --yes
+bb plugin install git:https://github.com/steveafrost/bb-themes.git --subdirectory codex-theme --yes
+bb plugin install git:https://github.com/steveafrost/bb-themes.git --subdirectory catppuccin-theme --yes
 ```
 
 Each fresh install selects its palette only if you still use BB's default.
@@ -79,7 +79,7 @@ Clone into your custom themes directory and activate it. The folder name is the
 displayed theme name:
 
 ```bash
-git clone https://github.com/steveafrost/bb-theme-codex.git ~/.bb/theme/Codex
+git clone https://github.com/steveafrost/bb-themes.git ~/.bb/theme/Codex
 bb theme set Codex
 ```
 
@@ -99,30 +99,7 @@ bb plugin update catppuccin-theme
 git -C ~/.bb/theme/Codex pull    # custom theme directory
 ```
 
-### Stuck on 0.1.x?
-
-If you installed from the marketplace before v0.2.0, `bb plugin update` will keep
-reporting you are current even though newer releases exist. That install recorded
-a `^0.1.0` range, and bb resolves updates against the range stored at install
-time rather than the range the marketplace advertises today, so nothing from the
-0.2 line is visible to it. `bb` also refuses to change an installed plugin's
-source in place, so re-installing over the top fails with *"already installed
-from…"*.
-
-Remove and install again to move to the 0.2 line:
-
-```bash
-bb plugin config codex-theme --json   # note your settings first
-bb plugin remove codex-theme
-bb plugin install codex-theme --yes
-```
-
-**Removal deletes the plugin's settings**, so re-enable the optional changes you
-had on once it is back. The new install records a `>=0.1.0 <1.0.0` range and
-updates normally from then on.
-
-Installs made with the plain `git:` command above are unaffected — that records
-the default branch, not a range, and has always tracked `main`.
+Existing Git installs keep their original source, tag prefix and version range. Root installs still load Codex. A range such as `^0.1.0` does not include 0.2 or later. Save your settings with `bb plugin config codex-theme --json` before you remove a plugin to switch sources. Removal deletes its settings.
 
 ## Reset / Uninstall
 
@@ -131,27 +108,14 @@ bb plugin remove codex-theme     # or catppuccin-theme
 bb theme reset                   # back to the default theme
 ```
 
-## Layout
+## Repository layout
 
-| Path | Purpose |
-| --- | --- |
-| `theme.css` | The Codex theme: palette, layout, and the optional blocks. The layout source for all three palettes. |
-| `palettes/bb.css` / `palettes/catppuccin.css` | Replacements for each `/* @region */` block in `theme.css`. |
-| `catppuccin-theme/` | Standalone plugin. Edit its manifest, icon, README, and accent setting (`options.ts`) here. Generate its other files from the root. |
-| `scripts/syntax.mjs` | Codex syntax colors and scope mappings. Generates `syntax/*.json`. |
-| `theme-bb.css` | Generated **Codex (BB colors)** theme. Do not edit; run `npm run build:themes`. |
-| `options.ts` | The optional changes: setting keys, labels, and the `data-codex-*` attribute each one sets on `<html>`. |
-| `server.ts` | Declares the settings. |
-| `app.tsx` / `app.css` | Mirrors the settings onto `<html>` (cached so they apply at startup) and renders the new-thread welcome. |
-| `bb-logo.ts` | BB's logo for the welcome. |
-| `theme.json` | Code-theme pairing for the custom-theme-directory install (same JSON files as the plugin). |
-| `package.json` | Plugin manifest: both `bb.themes`, `bb.server`, and `bb.app`. |
-| `assets/icon.svg` | Plugin icon shown in bb's plugin list and the marketplace. |
-
-Custom theme CSS is injected unlayered, so it beats bb's `@layer base` defaults and
-no bb source change is ever needed. An optional change is a block in `theme.css`
-whose selectors all start with `:root[data-codex-<name>]`, plus an entry in
-`options.ts`.
+- [`.bb/plugins.json`](.bb/plugins.json) lists the two independent plugins. Use `codex-theme/vX.Y.Z` and `catppuccin-theme/vX.Y.Z` for their release tags.
+- Edit each plugin’s manifest, icon and README in its directory. Catppuccin also has its own accent setting in `catppuccin-theme/options.ts`.
+- Edit the shared layout and default Codex colors in the root `theme.css`. The other palettes replace its named regions with colors from `shared/palettes/`.
+- Edit the welcome, settings and logo in `shared/`. The generator gives each plugin its own settings and CSS selectors.
+- Edit the Codex syntax colors in `scripts/syntax.mjs`.
+- Keep the root manifest compatible with Codex for existing installs. The root `theme.css`, `theme.json` and `syntax/` also support custom theme directories.
 
 ## Development
 
@@ -161,8 +125,8 @@ npm run build:themes             # regenerate both variants and the syntax files
 node scripts/build-themes.mjs --check
 npm run typecheck
 npm test
-bb plugin build
-(cd catppuccin-theme && bb plugin build)
+npm run build                    # build both plugins
+bb plugin build                  # check the legacy root install
 ```
 
-Commit generated files with their sources. BB can build the Catppuccin subdirectory alone, without a checkout of the parent or a generation step.
+Commit generated files with their sources. BB can build either plugin directory on its own, without the parent directory or a generation step.

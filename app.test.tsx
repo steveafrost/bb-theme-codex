@@ -29,7 +29,7 @@ vi.mock("react", async (importOriginal) => ({
   useEffect: () => void state.passiveEffects++,
 }));
 
-import { CACHE_KEY, OptionAttributes, optionAttributesLifecycle, readCachedOptions, Welcome } from "./app";
+import { CACHE_KEY, OptionAttributes, optionAttributesLifecycle, readCachedOptions, Welcome } from "./codex-theme/app";
 import * as cat from "./catppuccin-theme/app";
 
 describe("new-thread welcome", () => {

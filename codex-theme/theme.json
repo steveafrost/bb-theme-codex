@@ -1,0 +1,6 @@
+{
+  "codeTheme": {
+    "dark": "./syntax/codex-dark.json",
+    "light": "./syntax/codex-light.json"
+  }
+}

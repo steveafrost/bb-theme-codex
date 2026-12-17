@@ -1,6 +1,7 @@
 {
   "name": "bb-plugin-codex-theme",
   "version": "0.3.0",
+  "private": true,
   "description": "A bb palette that brings the OpenAI Codex / ChatGPT desktop app's look: typography, surfaces, composer geometry, and rail sizing.",
   "keywords": [
     "bb",
@@ -20,9 +21,9 @@
     "name": "Codex Theme",
     "description": "Bring the Codex layout and typography to BB. These options apply when you select Codex or Codex (BB colors) in Settings → Appearance → Palette.",
     "branding": {
-      "icon": "./assets/icon.svg"
+      "icon": "./codex-theme/assets/icon.svg"
     },
-    "server": "./server.ts",
+    "server": "./codex-theme/server.ts",
     "themes": [
       {
         "id": "codex",
@@ -38,7 +39,7 @@
         "id": "codex-bb",
         "name": "Codex (BB colors)",
         "description": "The same Codex layout and typography on BB's default light and dark colors, with Pierre syntax highlighting.",
-        "css": "./theme-bb.css",
+        "css": "./codex-theme/theme-bb.css",
         "codeTheme": {
           "dark": "pierre-dark",
           "light": "pierre-light"
@@ -46,28 +47,10 @@
       }
     ],
     "skills": [],
-    "app": "./app.tsx"
+    "app": "./codex-theme/app.tsx"
   },
-  "files": [
-    "dist/",
-    "theme.css",
-    "theme-bb.css",
-    "theme.json",
-    "syntax/",
-    "palettes/",
-    "scripts/",
-    "assets/",
-    "README.md",
-    "LICENSE",
-    "server.ts",
-    "app.tsx",
-    "app.css",
-    "options.ts",
-    "bb-logo.ts",
-    "tsconfig.json"
-  ],
   "scripts": {
-    "build": "bb plugin build",
+    "build": "bb plugin build codex-theme && bb plugin build catppuccin-theme",
     "build:themes": "node scripts/build-themes.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

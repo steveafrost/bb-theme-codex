@@ -1,7 +1,7 @@
-/* Codex Theme for bb: https://github.com/steveafrost/bb-theme-codex
+/* Codex Theme for bb: https://github.com/steveafrost/bb-themes
 
    This is the shared layout. Run `npm run build:themes` to replace each
-   @region with its counterpart in palettes/ for the other themes.
+   @region with its counterpart in shared/palettes/ for the other themes.
 
    Optional changes (centered welcome, filled nav icons, ...) are off unless the
    matching plugin setting adds its data-codex-* attribute to <html>; see

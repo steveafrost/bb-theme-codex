@@ -1,16 +1,17 @@
 import { readFileSync } from "node:fs";
 import { parse } from "postcss";
 import { describe, expect, it } from "vitest";
-import { OPTION_KEYS, OPTIONS } from "./options";
+import { OPTION_KEYS, OPTIONS } from "./codex-theme/options";
 import { settings as catSettings } from "./catppuccin-theme/options";
 // @ts-expect-error — plain ESM build script without types.
 import { buildTheme, generatedFiles, regions } from "./scripts/themes.mjs";
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
-const theme = read("./theme.css");
-const themeBb = read("./theme-bb.css");
-const palette = read("./palettes/bb.css");
-const manifest = JSON.parse(read("./package.json"));
+const readCodex = (file: string) => read(`./codex-theme/${file}`);
+const theme = readCodex("theme.css");
+const themeBb = readCodex("theme-bb.css");
+const palette = read("./shared/palettes/bb.css");
+const manifest = JSON.parse(readCodex("package.json"));
 const cat = read("./catppuccin-theme/theme.css");
 const catManifest = JSON.parse(read("./catppuccin-theme/package.json"));
 
@@ -21,6 +22,32 @@ const luminance = (hex: string) => hex.match(/\w\w/g)!.reduce((sum, pair, i) => 
 }, 0);
 
 describe("theme files", () => {
+  it("indexes both independent plugin directories under their existing IDs", () => {
+    const collection = JSON.parse(read("./.bb/plugins.json"));
+    expect(collection.schemaVersion).toBe(1);
+    expect(collection.plugins).toEqual(["codex-theme", "catppuccin-theme"].map(name => ({
+      name, source: `./${name}`,
+    })));
+    for (const { name, source } of collection.plugins) {
+      const pkg = JSON.parse(read(`${source}/package.json`));
+      expect(pkg.name).toBe(`bb-plugin-${name}`);
+      for (const entry of [pkg.bb.server, pkg.bb.app, pkg.bb.branding.icon, ...pkg.bb.themes.map((t: {css: string}) => t.css)]) {
+        expect(entry).toMatch(/^\.\//);
+        expect(entry).not.toContain("..");
+        expect(read(`${source}/${entry}`)).not.toBe("");
+      }
+    }
+  });
+
+  it("keeps root Codex installs compatible with the standalone plugin", () => {
+    const root = JSON.parse(read("./package.json"));
+    expect(root.name).toBe(manifest.name);
+    expect(root.version).toBe(manifest.version);
+    expect(root.engines).toEqual(manifest.engines);
+    expect(JSON.stringify(root.bb).replaceAll("./codex-theme/", "./")).toEqual(JSON.stringify(manifest.bb));
+    for (const { css } of root.bb.themes) expect(readCodex(css.replace("./codex-theme/", "./"))).toContain(read(css));
+  });
+
   it("keeps both standalone plugins and the syntax files up to date", () => {
     for (const [file, expected] of Object.entries(generatedFiles(read))) {
       expect(read(file), file).toBe(expected);
@@ -33,7 +60,7 @@ describe("theme files", () => {
     const layout = stripComments(theme.replace(/\/\* @region [\s\S]*?@endregion [\w-]+ \*\//g, ""));
     for (const [output, source] of [
       [themeBb, palette],
-      [cat.replaceAll("catppuccin-", "codex-"), read("./palettes/catppuccin.css")],
+      [cat.replaceAll("catppuccin-", "codex-"), read("./shared/palettes/catppuccin.css")],
     ]) {
       let shared = output;
       for (const body of regions(source).values()) {
@@ -128,7 +155,7 @@ describe("theme files", () => {
     const [codex, bb] = manifest.bb.themes;
     expect(JSON.parse(read("./theme.json")).codeTheme).toEqual(codex.codeTheme);
     for (const type of ["light", "dark"]) {
-      const syntax = JSON.parse(read(codex.codeTheme[type]));
+      const syntax = JSON.parse(readCodex(codex.codeTheme[type]));
       expect(syntax.type).toBe(type);
       expect(syntax.colors["editor.background"]).toBe(type === "light" ? "#ffffff" : "#111111");
       expect(syntax.tokenColors.find((t: { scope: string[] }) => t.scope.includes("string")).settings.foreground)
@@ -179,7 +206,7 @@ describe("theme files", () => {
   });
 
   it("keeps Catppuccin small text legible over the canvas and composer", () => {
-    for (const mode of regions(read("./palettes/catppuccin.css")).get("palette").split("\n.dark {")) {
+    for (const mode of regions(read("./shared/palettes/catppuccin.css")).get("palette").split("\n.dark {")) {
       const tokens = Object.fromEntries([...mode.matchAll(/--([\w-]+): (#[\da-f]{6});/g)]
         .map(([, key, hex]) => [key, luminance(hex) + 0.05]));
       for (const bg of [tokens.canvas, tokens.popover]) {
@@ -196,13 +223,13 @@ describe("theme files", () => {
     expect(() => buildTheme(theme, "")).toThrow(/missing regions/);
   });
 
-  it.each(["./theme.css", "./theme-bb.css", "./catppuccin-theme/theme.css"])("%s stays under bb's 256 KB theme limit", (file) => {
+  it.each(["./codex-theme/theme.css", "./codex-theme/theme-bb.css", "./catppuccin-theme/theme.css"])("%s stays under bb's 256 KB theme limit", (file) => {
     expect(read(file).length).toBeLessThan(256_000);
   });
 
   it("declares both themes with existing CSS files", () => {
     expect(manifest.bb.themes.map((t: { id: string }) => t.id)).toEqual(["codex", "codex-bb"]);
-    for (const { css } of manifest.bb.themes) expect(() => read(css)).not.toThrow();
+    for (const { css } of manifest.bb.themes) expect(() => readCodex(css)).not.toThrow();
   });
 });
 
@@ -243,7 +270,7 @@ describe("optional blocks", () => {
 
   it("uses the plugin's own homepage section id", () => {
     expect(theme).not.toMatch(/:bb-codex:|bb-codex-/);
-    expect(read("./app.css")).toContain("plugin-homepage:codex-theme:welcome");
+    expect(readCodex("app.css")).toContain("plugin-homepage:codex-theme:welcome");
   });
 });
 

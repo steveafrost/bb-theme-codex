@@ -1,0 +1,80 @@
+{
+  "name": "bb-plugin-codex-theme",
+  "version": "0.3.0",
+  "description": "A bb palette that brings the OpenAI Codex / ChatGPT desktop app's look: typography, surfaces, composer geometry, and rail sizing.",
+  "keywords": [
+    "bb",
+    "bb-plugin",
+    "theme",
+    "palette",
+    "codex",
+    "chatgpt"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.47.1",
+    "bbPluginSdk": ">=0.6.79"
+  },
+  "bb": {
+    "name": "Codex Theme",
+    "description": "Bring the Codex layout and typography to BB. These options apply when you select Codex or Codex (BB colors) in Settings → Appearance → Palette.",
+    "branding": {
+      "icon": "./assets/icon.svg"
+    },
+    "server": "./server.ts",
+    "themes": [
+      {
+        "id": "codex",
+        "name": "Codex",
+        "description": "Codex Desktop light and dark colors with SF Pro at 430 weight on a 14px scale, Codex surfaces and menus, the Codex send arrow, and a larger navigation rail.",
+        "css": "./theme.css",
+        "codeTheme": {
+          "dark": "./syntax/codex-dark.json",
+          "light": "./syntax/codex-light.json"
+        }
+      },
+      {
+        "id": "codex-bb",
+        "name": "Codex (BB colors)",
+        "description": "The same Codex layout and typography on BB's default light and dark colors, with Pierre syntax highlighting.",
+        "css": "./theme-bb.css",
+        "codeTheme": {
+          "dark": "pierre-dark",
+          "light": "pierre-light"
+        }
+      }
+    ],
+    "skills": [],
+    "app": "./app.tsx"
+  },
+  "files": [
+    "dist/",
+    "theme.css",
+    "theme-bb.css",
+    "theme.json",
+    "syntax/",
+    "assets/",
+    "README.md",
+    "LICENSE",
+    "server.ts",
+    "app.tsx",
+    "app.css",
+    "options.ts",
+    "bb-logo.ts",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "build": "bb plugin build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

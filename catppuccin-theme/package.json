@@ -47,6 +47,7 @@
     "app.tsx",
     "app.css",
     "options.ts",
+    "shared-options.ts",
     "bb-logo.ts",
     "tsconfig.json"
   ],

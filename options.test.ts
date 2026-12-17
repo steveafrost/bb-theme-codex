@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import codex from "./server";
+import codex from "./codex-theme/server";
 import catppuccin from "./catppuccin-theme/server";
 import { OPTIONS as CAT_OPTIONS } from "./catppuccin-theme/options";
-import { applyOptions, enabledOptions, OPTION_KEYS, OPTIONS } from "./options";
+import { applyOptions, enabledOptions, OPTION_KEYS, OPTIONS } from "./codex-theme/options";
 
 function fakeRoot(initial: string[] = []) {
   const attributes = new Set(initial);

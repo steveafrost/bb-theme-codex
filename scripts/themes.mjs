@@ -36,14 +36,26 @@ export function generatedFiles(read) {
   const files = {
     "syntax/codex-light.json": syntaxTheme("light"),
     "syntax/codex-dark.json": syntaxTheme("dark"),
-    "theme-bb.css": buildTheme(theme, read("palettes/bb.css")),
-    "catppuccin-theme/theme.css": catppuccin(buildTheme(theme, read("palettes/catppuccin.css"))),
-    "catppuccin-theme/shared-options.ts": HEADER + catppuccin(read("options.ts")),
-    "catppuccin-theme/LICENSE": read("LICENSE"),
-    "catppuccin-theme/tsconfig.json": read("tsconfig.json"),
+    "codex-theme/theme.css": HEADER + theme,
+    "codex-theme/theme-bb.css": buildTheme(theme, read("shared/palettes/bb.css")),
+    "codex-theme/theme.json": read("theme.json"),
+    "catppuccin-theme/theme.css": catppuccin(buildTheme(theme, read("shared/palettes/catppuccin.css"))),
   };
-  for (const file of ["app.css", "app.tsx", "server.ts", "bb-logo.ts"]) {
-    files[`catppuccin-theme/${file}`] = HEADER + catppuccin(read(file));
+  // Keep the root syntax files for custom theme installs.
+  for (const mode of ["light", "dark"]) {
+    const file = `syntax/codex-${mode}.json`;
+    files[`codex-theme/${file}`] = files[file];
+  }
+  for (const dir of ["codex-theme", "catppuccin-theme"]) {
+    files[`${dir}/LICENSE`] = read("LICENSE");
+    files[`${dir}/tsconfig.json`] = read("tsconfig.json");
+  }
+  for (const file of ["app.css", "app.tsx", "server.ts", "bb-logo.ts", "options.ts"]) {
+    const source = read(`shared/${file}`);
+    files[`codex-theme/${file}`] = HEADER + source;
+    // Catppuccin wraps the shared switches with its own accent setting.
+    const target = file === "options.ts" ? "shared-options.ts" : file;
+    files[`catppuccin-theme/${target}`] = HEADER + catppuccin(source);
   }
   return files;
 }
