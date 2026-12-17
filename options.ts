@@ -46,6 +46,15 @@ export type OptionValues = Partial<Record<OptionKey, boolean>>;
 
 export const OPTION_KEYS = Object.keys(OPTIONS) as OptionKey[];
 
+type BooleanSetting = { type: "boolean"; label: string; description: string; default: boolean };
+
+export const settings = Object.fromEntries(
+  OPTION_KEYS.map((key) => [
+    key,
+    { type: "boolean", label: OPTIONS[key].label, description: OPTIONS[key].description, default: false },
+  ]),
+) as Record<OptionKey, BooleanSetting>;
+
 /** Pick the enabled options out of raw settings values. */
 export function enabledOptions(values: Record<string, unknown> | undefined): OptionValues {
   const enabled: OptionValues = {};

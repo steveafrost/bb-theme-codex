@@ -1,12 +1,12 @@
 # Codex Theme for bb
 
-Two independent bb plugins share the Codex layout, spacing, and settings.
+Two independent bb plugins share the Codex layout, spacing, and seven optional switches.
 **Codex Theme** uses the default Codex Desktop colors. [**Catppuccin Theme**](catppuccin-theme/) uses Latte in light mode and Mocha in dark mode.
 
 ## Features
 
 - **Codex / ChatGPT Typography**: Uses the macOS system font (`SF Pro`) matching the desktop app, with tuned `430` text weight and a 14px type scale.
-- **Codex Left Rail**: Glyphs at 20px (25px on touch) inside 34px controls (larger hover pills) with a tight 4px row gap, in a 52px rail.
+- **Codex Left Rail**: Glyphs at 18px (22.5px on touch) inside 34px controls (larger hover pills) with a tight 4px row gap, in a 52px rail.
 - **Codex Send Indicator Arrow**: Replaces the return icon (`CornerDownLeft`) with the upward send arrow from Codex (`arrow-up-lg-light-20`).
 - **Codex Composer Geometry**:
   - `26px` rounded container corners (matching Codex's `calc(var(--spacing) * 7)` radius).
@@ -39,6 +39,8 @@ The Codex colors and terminal tokens follow Desktop 26.1212.42035. BB has differ
 ## Optional changes
 
 Open Settings → Plugins → Codex Theme or Catppuccin Theme. All switches default to off.
+Catppuccin also has an **Accent color** dropdown. Choose one of 14 colors (default: Mauve). The shade follows light and dark mode.
+
 The two Codex palettes share settings. Catppuccin keeps its own settings, even when you install both plugins.
 If you used Mocha in an earlier Codex release, install Catppuccin and set its switches separately.
 
@@ -135,7 +137,7 @@ bb theme reset                   # back to the default theme
 | --- | --- |
 | `theme.css` | The Codex theme: palette, layout, and the optional blocks. The layout source for all three palettes. |
 | `palettes/bb.css` / `palettes/catppuccin.css` | Replacements for each `/* @region */` block in `theme.css`. |
-| `catppuccin-theme/` | Standalone plugin. Edit its manifest, icon, and README here. Generate its other files from the root. |
+| `catppuccin-theme/` | Standalone plugin. Edit its manifest, icon, README, and accent setting (`options.ts`) here. Generate its other files from the root. |
 | `scripts/syntax.mjs` | Codex syntax colors and scope mappings. Generates `syntax/*.json`. |
 | `theme-bb.css` | Generated **Codex (BB colors)** theme. Do not edit; run `npm run build:themes`. |
 | `options.ts` | The optional changes: setting keys, labels, and the `data-codex-*` attribute each one sets on `<html>`. |

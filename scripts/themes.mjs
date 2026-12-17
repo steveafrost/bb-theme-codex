@@ -38,10 +38,11 @@ export function generatedFiles(read) {
     "syntax/codex-dark.json": syntaxTheme("dark"),
     "theme-bb.css": buildTheme(theme, read("palettes/bb.css")),
     "catppuccin-theme/theme.css": catppuccin(buildTheme(theme, read("palettes/catppuccin.css"))),
+    "catppuccin-theme/shared-options.ts": HEADER + catppuccin(read("options.ts")),
     "catppuccin-theme/LICENSE": read("LICENSE"),
     "catppuccin-theme/tsconfig.json": read("tsconfig.json"),
   };
-  for (const file of ["app.css", "app.tsx", "options.ts", "server.ts", "bb-logo.ts"]) {
+  for (const file of ["app.css", "app.tsx", "server.ts", "bb-logo.ts"]) {
     files[`catppuccin-theme/${file}`] = HEADER + catppuccin(read(file));
   }
   return files;

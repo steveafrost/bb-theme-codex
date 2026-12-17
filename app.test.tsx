@@ -155,6 +155,30 @@ describe("option attributes", () => {
     expect(attributes.size).toBe(0);
   });
 
+  it("restores, changes and clears only valid Catppuccin accents", () => {
+    const attr = "data-catppuccin-accent";
+    const set = vi.spyOn(root, "setAttribute");
+    cache.set(cat.CACHE_KEY, '{"accentColor":"Peach"}');
+    const cleanup = state.contentScripts[1].mount();
+    expect(set).toHaveBeenCalledWith(attr, "Peach");
+    state.settings = { values: { accentColor: "Teal", welcome: true }, isLoading: false };
+    commit(cat.OptionAttributes);
+    expect(set).toHaveBeenCalledWith(attr, "Teal");
+    expect(JSON.parse(cache.get(cat.CACHE_KEY)!)).toEqual(state.settings.values);
+    expect(readCachedOptions({ getItem: () => cache.get(cat.CACHE_KEY)! })).toEqual({ welcome: true });
+    for (const accentColor of ["Mauve", "unknown", true, null]) {
+      state.settings.values = { accentColor, welcome: true };
+      commit(cat.OptionAttributes);
+      expect(attributes).toEqual(new Set(["data-catppuccin-welcome"]));
+      expect(JSON.parse(cache.get(cat.CACHE_KEY)!)).toEqual({ welcome: true });
+    }
+    state.settings.values = { accentColor: "Sky" };
+    commit(cat.OptionAttributes);
+    cleanup();
+    expect(attributes.size).toBe(0);
+    set.mockRestore();
+  });
+
   it("applies settings in a layout effect, not after paint", () => {
     state.settings = { values: { welcome: true, outlineOnLeft: true, threadStatus: false }, isLoading: false };
     commit();

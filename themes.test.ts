@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
+import { parse } from "postcss";
 import { describe, expect, it } from "vitest";
 import { OPTION_KEYS, OPTIONS } from "./options";
+import { settings as catSettings } from "./catppuccin-theme/options";
 // @ts-expect-error — plain ESM build script without types.
 import { buildTheme, generatedFiles, regions } from "./scripts/themes.mjs";
 
@@ -11,6 +13,12 @@ const palette = read("./palettes/bb.css");
 const manifest = JSON.parse(read("./package.json"));
 const cat = read("./catppuccin-theme/theme.css");
 const catManifest = JSON.parse(read("./catppuccin-theme/package.json"));
+
+const luminance = (hex: string) => hex.match(/\w\w/g)!.reduce((sum, pair, i) => {
+  const channel = parseInt(pair, 16) / 255;
+  const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  return sum + [0.2126, 0.7152, 0.0722][i] * linear;
+}, 0);
 
 describe("theme files", () => {
   it("keeps both standalone plugins and the syntax files up to date", () => {
@@ -58,6 +66,64 @@ describe("theme files", () => {
     expect(theme).not.toMatch(/catppuccin|#cba6f7|#8839ef|#1e1e2e|#eff1f5/i);
   });
 
+  it.each([
+    { mode: ":root:not(.dark), .light", hairline: 4.9, base: 7.8, heavy: 11.7, hover: 9.8, active: 19.6,
+      editor: "var(--canvas)", selected: "#e5f2ff", ring: "#3092ee" },
+    { mode: ".dark", hairline: 4.2, base: 8.4, heavy: 15.6, hover: 6.8, active: 10,
+      editor: "var(--muted)", selected: "#0d273f", ring: "rgb(131 195 255 / 76%)" },
+  ])("maps Desktop borders, editor and interaction states in $mode", ({ mode, hairline, base, heavy, hover, active, editor, selected, ring }) => {
+    const block = regions(theme).get("palette").split(`\n${mode} {`)[1].split("}")[0];
+    for (const [token, percent] of [["border-hairline", hairline], ["border", base], ["input", heavy]]) {
+      expect(block).toContain(`--${token}: color-mix(in srgb, var(--ink) ${percent}%, var(--canvas));`);
+    }
+    expect(block).toContain(`--surface-recessed: ${editor};`);
+    if (mode === ".dark") expect(block).toContain("--muted: #282828;");
+    expect(block).toContain(`--state-hover: color-mix(in srgb, var(--ink) ${hover}%, transparent);`);
+    expect(block).toContain(`--state-active: color-mix(in srgb, var(--ink) ${active}%, transparent);`);
+    expect(block).toContain(`--surface-selected: ${selected};`);
+    expect(block).toContain(`--ring: ${ring};`);
+    expect(block).toContain("--sidebar-ring: var(--ring);");
+  });
+
+  it("keeps sidebar hover neutral and the selection outline distinct from focus", () => {
+    const shared = regions(theme).get("palette").split(":root, .light, .dark {")[1].split("}")[0];
+    expect(shared).toContain("--border-seam: var(--border-hairline);");
+    expect(shared).toContain("--sidebar-accent: var(--state-hover);");
+    const [light, dark] = regions(theme).get("palette").split("\n.dark {");
+    expect(light).toContain("--surface-selected-border: color-mix(in srgb, var(--timeline-accent) 35%, transparent);");
+    expect(dark).toContain("--surface-selected-border: color-mix(in srgb, var(--ring) 35%, transparent);");
+  });
+
+  it("gives light focus at least 3:1 contrast on the canvas and sidebar", () => {
+    const light = regions(theme).get("palette").split("\n.dark {")[0];
+    expect(light).toContain("--sidebar: color-mix(in srgb, var(--ink) 4%, var(--canvas));");
+    const ring = light.match(/--ring: (#[\da-f]{6});/)[1];
+    // 4% #1a1c1f on white rounds to #f6f6f6.
+    for (const background of ["#ffffff", "#f6f6f6"]) {
+      expect((luminance(background) + 0.05) / (luminance(ring) + 0.05)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("uses tertiary ink for light placeholders without fading the sidebar or changing dark placeholders", () => {
+    const [light, dark] = regions(theme).get("text-tiers").split(":root.dark, .dark {");
+    expect(light).toContain("--subtle-foreground: color-mix(in srgb, var(--ink) 49.5%, transparent);");
+    expect(light).toContain("--codex-placeholder: var(--subtle-foreground);");
+    expect(light).toContain("--codex-sidebar-foreground: color-mix(in srgb, var(--ink) 85%, transparent);");
+    expect(dark).toContain("--codex-placeholder: color-mix(in srgb, var(--ink) 38%, transparent);");
+  });
+
+  it("keeps BB's shell prompt glyph fallbacks after Codex's Mac fonts in both modes", () => {
+    const stock = regions(theme).get("palette");
+    const terminal = stock.split(":root, .light {")[1].split("}")[0].match(/--font-terminal:\s*([^;]+);/);
+    expect(terminal?.[1].split(/,\s*/)).toEqual([
+      "ui-monospace", '"SFMono-Regular"', '"SF Mono"', "Menlo",
+      '"JetBrainsMono Nerd Font Mono"', '"MesloLGS NF"', '"Symbols Nerd Font Mono"',
+      "Consolas", '"Liberation Mono"', "monospace",
+    ]);
+    expect(stock.match(/--font-terminal:/g)).toHaveLength(1);
+    for (const variant of [themeBb, cat]) expect(variant).not.toContain("--font-terminal:");
+  });
+
   it("pairs Codex with local editor colors in both install modes and keeps Pierre opt-in", () => {
     const [codex, bb] = manifest.bb.themes;
     expect(JSON.parse(read("./theme.json")).codeTheme).toEqual(codex.codeTheme);
@@ -83,19 +149,36 @@ describe("theme files", () => {
     ]) {
       expect(css).toContain(`--canvas: ${canvas};`);
       expect(css).toContain(`--ink: ${ink};`);
-      expect(css).toContain(`--primary: ${primary};`);
+      expect(css).toContain(`--primary: var(--${css === light ? "latte" : "mocha"}-accent, ${primary});`);
       expect(css).toContain(`--ansi-4:  ${blue};`);
     }
     expect(cat).not.toMatch(/data-codex-|--codex-|plugin-homepage:codex-theme|\.codex-welcome/);
     expect(cat).toContain("plugin-homepage:catppuccin-theme:welcome");
   });
 
+  it("pairs every accent with readable button text without overriding semantic colors", () => {
+    const overrides = new Map<string, Record<string, string>>();
+    parse(cat).walkRules(/^:root\[data-catppuccin-accent=/, rule => {
+      const tokens: Record<string, string> = {};
+      rule.walkDecls(decl => { tokens[decl.prop] = decl.value; });
+      expect(Object.keys(tokens).sort()).toEqual(["--latte-accent", "--latte-on-accent", "--mocha-accent"]);
+      overrides.set(rule.selector.split('"')[1], tokens);
+    });
+    const { options, default: fallback } = catSettings.accentColor;
+    expect([...overrides.keys()]).toEqual(options.filter(name => name !== fallback));
+    for (const name of options) {
+      const tokens = overrides.get(name);
+      for (const [bg, fg] of [
+        [tokens?.["--latte-accent"] ?? "#8839ef", tokens?.["--latte-on-accent"] ?? "#eff1f5"],
+        [tokens?.["--mocha-accent"] ?? "#cba6f7", "#1e1e2e"],
+      ]) {
+        const a = luminance(bg) + 0.05, b = luminance(fg) + 0.05;
+        expect(Math.max(a, b) / Math.min(a, b), name).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it("keeps Catppuccin small text legible over the canvas and composer", () => {
-    const luminance = (hex: string) => hex.match(/\w\w/g)!.reduce((sum, pair, i) => {
-      const channel = parseInt(pair, 16) / 255;
-      const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-      return sum + [0.2126, 0.7152, 0.0722][i] * linear;
-    }, 0);
     for (const mode of regions(read("./palettes/catppuccin.css")).get("palette").split("\n.dark {")) {
       const tokens = Object.fromEntries([...mode.matchAll(/--([\w-]+): (#[\da-f]{6});/g)]
         .map(([, key, hex]) => [key, luminance(hex) + 0.05]));
@@ -125,12 +208,11 @@ describe("theme files", () => {
 
 describe("optional blocks", () => {
   const optionalSection = theme.slice(theme.lastIndexOf("/*", theme.indexOf("   Optional: ")));
-  const selectors = optionalSection
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "")
-    .match(/[^{};]+(?=\{)/g)!
-    .map((s) => s.trim())
-    .filter((s) => !s.startsWith("@"));
+  const selectors: string[] = [];
+  parse(optionalSection).walkRules(rule => {
+    if (rule.parent?.type === "atrule" && rule.parent.name === "keyframes") return;
+    selectors.push(...rule.selectors);
+  });
 
   it("every option has CSS in theme.css", () => {
     for (const key of OPTION_KEYS) expect(theme).toContain(`[${OPTIONS[key].attribute}]`);
@@ -138,10 +220,8 @@ describe("optional blocks", () => {
 
   it("gates every selector in the optional section behind a data-codex-* attribute", () => {
     expect(selectors.length).toBeGreaterThan(20);
-    for (const list of selectors) {
-      for (const selector of list.split(/,(?![^(]*\))/)) {
-        expect(selector.trim(), selector).toMatch(/^:root(\.dark)?\[data-codex-[a-z-]+\]/);
-      }
+    for (const selector of selectors) {
+      expect(selector, selector).toMatch(/^:root(\.dark)?\[data-codex-[a-z-]+\]/);
     }
   });
 
@@ -173,7 +253,7 @@ describe.each([
   ["theme.css", theme],
   ["theme-bb.css", themeBb],
   ["catppuccin-theme/theme.css", cat.replaceAll("catppuccin-", "codex-")],
-])("bb 0.51.0 fixes in %s", (_file, css) => {
+])("BB layout and interaction regressions in %s", (_file, css) => {
   const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
   /** Declarations of the one rule whose selector list is exactly `selector`. */
   const rule = (selector: string) => {
@@ -184,7 +264,7 @@ describe.each([
   };
   const trigger = 'button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]';
   const picker = `:root:has(${trigger}:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"]`;
-  const row = ':is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"]))';
+  const row = ':is([role="option"], [cmdk-item], button:has([data-icon="Check"]))';
   const menu = ':is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"])';
   const welcomeColumn =
     ':root[data-codex-welcome] [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"] > [id="plugin-homepage:codex-theme:welcome"])';
@@ -242,7 +322,7 @@ describe.each([
   });
 
   it("marks the model in use, not the keyboard-active row", () => {
-    const selector = `${picker} ${row}:is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100))`;
+    const selector = `${picker} ${row}:is([data-selected="true"], [data-state="checked"], :has([data-icon="Check"].opacity-100))`;
     const selected = rule(selector);
     expect(selector).not.toContain("aria-selected");
     // A subtle neutral highlight, as in Codex: no accent color and no left bar.
@@ -265,17 +345,34 @@ describe.each([
     );
   });
 
-  it("draws the send arrow over the CornerDownLeft icon only", () => {
-    const scope = ':is([data-promptbox-submit-action]:not([aria-label="Stop run"]), [data-follow-up-composer])';
-    expect(rule(`${scope} :is([data-icon="CornerDownLeft"] svg, svg[data-icon="CornerDownLeft"])`)).toContain("mask-image: url(");
-    expect(
-      rule(`${scope} :is([data-icon="CornerDownLeft"] :is(path, polyline), svg[data-icon="CornerDownLeft"] :is(path, polyline))`),
-    ).toContain("display: none !important;");
-    expect(bare).not.toContain(':not(:has([data-icon="MessageSquarePlus"])) svg');
-    // Every rule that sets a mask image names the icon it applies to.
-    for (const [, selector] of bare.matchAll(/([^{}]+)\{[^}]*mask-image: url\(/g)) {
-      expect(selector, selector).toContain('[data-icon="CornerDownLeft"]');
-    }
+  it("limits the arrow to native send glyphs and keeps unfamiliar action labels visible", () => {
+    const masks: string[] = [];
+    const hiddenLabels: string[] = [];
+    parse(css).walkRules(rule => {
+      rule.walkDecls(decl => {
+        if (decl.prop.includes("mask") && decl.value.includes("url(") && !rule.selector.includes("data-codex-filled-nav-icons")) {
+          masks.push(...rule.selectors);
+        }
+        if (decl.prop === "display" && decl.value === "none" && rule.selector.includes("data-promptbox-submit-label")) {
+          hiddenLabels.push(...rule.selectors);
+        }
+      });
+    });
+    expect(masks).toEqual([
+      ':is([data-promptbox-submit-action][type="submit"], [data-promptbox-voice-controls]) [data-icon="CornerDownLeft"]:not([data-plugin-icon-asset])',
+    ]);
+    expect(hiddenLabels).toEqual([
+      '[data-promptbox-submit-action][aria-label]:not([aria-label=""]):has([data-icon="MessageSquarePlus"], [data-icon="CornerDownLeft"]) [data-promptbox-submit-label]',
+    ]);
+  });
+
+  it("does not brighten unrelated disabled controls outside the timeline", () => {
+    const selectors: string[] = [];
+    parse(css).walkRules(/opacity-40|\.items-center\.overflow-hidden\.text-left/, rule => {
+      selectors.push(...rule.selectors);
+    });
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) expect(selector).toMatch(/^:where\(\[data-timeline-row/);
   });
 
   it("keeps bb's gutters for menu checkmarks, radio dots and inset labels", () => {

@@ -8,9 +8,10 @@
   --popover-foreground: #4c4f69;
   --popover-border: #e6e9ef;
 
-  /* Accent: Mauve */
-  --primary: #8839ef;
-  --primary-foreground: #eff1f5;
+  --primary: var(--latte-accent, #8839ef);
+  --primary-foreground: var(--latte-on-accent, #eff1f5);
+  /* Darken the focus outline so even Yellow stands out on Latte. */
+  --ring: color-mix(in srgb, var(--primary) 80%, #11111b);
   --timeline-accent: #1e66f5; /* Blue — the timeline tint */
   --file-accent: var(--timeline-accent);
 
@@ -56,8 +57,8 @@
   --popover-foreground: #cdd6f4;
   --popover-border: #404153;
 
-  /* Accent: Mauve */
-  --primary: #cba6f7;
+  --primary: var(--mocha-accent, #cba6f7);
+  --ring: var(--primary);
   --primary-foreground: #1e1e2e;
   --timeline-accent: #89b4fa; /* Blue */
   --file-accent: var(--timeline-accent);
@@ -95,6 +96,87 @@
   --ansi-13: #f5c2e7;  --ansi-bg-fg-13: #11111b;
   --ansi-14: #94e2d5;  --ansi-bg-fg-14: #11111b;
   --ansi-15: #a6adc8;  --ansi-bg-fg-15: #11111b;
+}
+
+/* Official pairs from github.com/catppuccin/palette (palette.json).
+   Mauve is the fallback. Latte button text needs a different contrast
+   color for some accents. The generator renames data-codex-* for this plugin. */
+:root[data-codex-accent="Rosewater"] {
+  --latte-accent: #dc8a78;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #f5e0dc;
+}
+:root[data-codex-accent="Flamingo"] {
+  --latte-accent: #dd7878;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #f2cdcd;
+}
+:root[data-codex-accent="Pink"] {
+  --latte-accent: #ea76cb;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #f5c2e7;
+}
+:root[data-codex-accent="Red"] {
+  --latte-accent: #d20f39;
+  --latte-on-accent: #eff1f5;
+  --mocha-accent: #f38ba8;
+}
+:root[data-codex-accent="Maroon"] {
+  --latte-accent: #e64553;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #eba0ac;
+}
+:root[data-codex-accent="Peach"] {
+  --latte-accent: #fe640b;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #fab387;
+}
+:root[data-codex-accent="Yellow"] {
+  --latte-accent: #df8e1d;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #f9e2af;
+}
+:root[data-codex-accent="Green"] {
+  --latte-accent: #40a02b;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #a6e3a1;
+}
+:root[data-codex-accent="Teal"] {
+  --latte-accent: #179299;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #94e2d5;
+}
+:root[data-codex-accent="Sky"] {
+  --latte-accent: #04a5e5;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #89dceb;
+}
+:root[data-codex-accent="Sapphire"] {
+  --latte-accent: #209fb5;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #74c7ec;
+}
+:root[data-codex-accent="Blue"] {
+  --latte-accent: #1e66f5;
+  --latte-on-accent: #ffffff;
+  --mocha-accent: #89b4fa;
+}
+:root[data-codex-accent="Lavender"] {
+  --latte-accent: #7287fd;
+  --latte-on-accent: #11111b;
+  --mocha-accent: #b4befe;
+}
+
+:root, .light, .dark {
+  --sidebar-ring: var(--ring);
+  --state-active: var(--surface-selected);
+  --sidebar-accent: var(--surface-selected);
+}
+
+/* BB uses foreground instead of primary for the split Send menu. */
+[data-promptbox-send-menu]:has([data-promptbox-submit-action][type="submit"] [data-icon="CornerDownLeft"]:not([data-plugin-icon-asset])) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 /* @endregion palette */
 

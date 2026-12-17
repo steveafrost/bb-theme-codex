@@ -72,7 +72,18 @@ describe.each([
       onInstall: vi.fn(),
     } as unknown as Parameters<typeof plugin>[0]);
     expect(define).toHaveBeenCalledOnce();
-    const schema = define.mock.calls[0][0];
+    const { accentColor, ...schema } = define.mock.calls[0][0];
+    if (plugin === catppuccin) {
+      expect(accentColor).toMatchObject({
+        type: "select", label: "Accent color", default: "Mauve",
+        options: [
+          "Rosewater", "Flamingo", "Pink", "Mauve", "Red", "Maroon", "Peach",
+          "Yellow", "Green", "Teal", "Sky", "Sapphire", "Blue", "Lavender",
+        ],
+      });
+    } else {
+      expect(accentColor).toBeUndefined();
+    }
     expect(Object.keys(schema)).toEqual([
       "welcome", "composerFooter", "outlineOnLeft",
       "instantSidebar", "hideEmptySections", "threadStatus", "filledNavIcons",

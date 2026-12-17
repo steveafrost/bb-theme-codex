@@ -91,4 +91,3 @@ export default definePluginApp((app) => {
   app.slots.experimental_appOverlay({ id: "option-attributes", component: OptionAttributes });
   app.slots.homepageSection({ id: "welcome", title: "New thread", component: Welcome });
 });
-
