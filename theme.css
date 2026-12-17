@@ -10,37 +10,30 @@
    options.ts. */
 
 /* @region palette */
-/* Catppuccin (bb built-in) with ChatGPT/Codex fonts */
+/* Codex Desktop 26.1212.42035: default light theme, contrast 45.
+   Primary buttons use ink, not the blue focus and selection accent. */
 :root, .light {
-  /* Anchors: Base / Text */
-  --canvas: #eff1f5;
-  --ink: #4c4f69;
-  --popover: #ffffff;
-  --popover-foreground: #4c4f69;
-  --popover-border: #e6e9ef;
+  --canvas: #ffffff;
+  --ink: #1a1c1f;
+  --popover: var(--canvas);
+  --popover-foreground: var(--ink);
+  --popover-border: color-mix(in srgb, var(--ink) 11.7%, var(--canvas));
 
-  /* Accent: Mauve */
-  --primary: #8839ef;
-  --primary-foreground: #eff1f5;
-  --timeline-accent: #1e66f5; /* Blue — the timeline tint */
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --timeline-accent: #339cff;
   --file-accent: var(--timeline-accent);
 
-  /* Text tiers: Subtext1 / Subtext0 / Overlay1 */
-  --muted-foreground: #5c5f77;
-  --readback-foreground: #6c6f85;
-  --subtle-foreground: #8c8fa1;
-
-  /* Semantic — Red / Yellow / Peach / Green / Mauve(merged) */
-  --destructive: #d20f39;
-  --destructive-foreground: #eff1f5;
-  --destructive-text: #d20f39;
+  --destructive: #ba2623;
+  --destructive-foreground: var(--canvas);
+  --destructive-text: var(--destructive);
   --warning: #df8e1d;
   --warning-text: #b8730a;
   --attention: #fe640b;
-  --success: #40a02b;
-  --diff-added: #40a02b;
-  --diff-removed: #d20f39;
-  --pr-merged: #8839ef;
+  --success: #00a240;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive);
+  --pr-merged: #924ff7;
 
   /* Terminal — official Catppuccin Latte ANSI */
   --ansi-0:  #5c5f77;  --ansi-bg-fg-0:  #eff1f5;
@@ -60,6 +53,17 @@
   --ansi-14: #179299;  --ansi-bg-fg-14: #eff1f5;
   --ansi-15: #bcc0cc;  --ansi-bg-fg-15: #11111b;
 }
+
+/* Only override BB's derived surfaces in light mode. */
+:root:not(.dark), .light {
+  --sidebar: color-mix(in srgb, var(--ink) 4%, var(--canvas));
+  --secondary: color-mix(in srgb, var(--ink) 4.9%, var(--canvas));
+  --border: color-mix(in srgb, var(--ink) 7.8%, var(--canvas));
+  --sidebar-border: var(--border);
+  --ring: var(--timeline-accent);
+  --sidebar-ring: var(--ring);
+}
+
 .dark {
   /* Anchors: Base / Text */
   --canvas: #1e1e2e;
@@ -194,13 +198,11 @@ body {
 }
 
 /* @region text-tiers */
-/* Text colours: Codex chrome-theme tiers. Codex derives every text tier from its ink
-   colour (Catppuccin Text, same as bb's --ink) as alpha steps, using its contrast curve:
-   dark contrast 71 -> 1.0767, light default 45 -> 0.45.
-   secondary = .65 + .1*c, tertiary = .45 + .1*c; sidebar rows render at 85%. */
+/* At light contrast 45, secondary ink is .65 + .1 × .45 and
+   tertiary ink is .45 + .1 × .45. Sidebar rows use 85% ink. */
 :root, .light {
-  --muted-foreground: color-mix(in srgb, var(--ink) 65%, transparent);
-  --readback-foreground: color-mix(in srgb, var(--ink) 65%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--ink) 69.5%, transparent);
+  --readback-foreground: var(--muted-foreground);
   --subtle-foreground: color-mix(in srgb, var(--ink) 49.5%, transparent);
   --codex-sidebar-foreground: color-mix(in srgb, var(--ink) 85%, transparent);
   --codex-placeholder: color-mix(in srgb, var(--ink) 38%, transparent);

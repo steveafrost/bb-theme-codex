@@ -37,7 +37,7 @@ The plugin adds two themes to Settings → Appearance:
 
 | Theme | Colors | Code highlighting |
 | --- | --- | --- |
-| **Codex** (`plugin:codex-theme:codex`) | Catppuccin Latte / Mocha with Codex's text tiers | Catppuccin |
+| **Codex** (`plugin:codex-theme:codex`) | Codex default light / Catppuccin Mocha dark | Catppuccin |
 | **Codex (BB colors)** (`plugin:codex-theme:codex-bb`) | BB's default light and dark palette | Pierre |
 
 Both share the same typography, layout, and settings below.
@@ -93,7 +93,7 @@ bb theme set Codex
 ```
 
 Either way the theme takes effect immediately in running windows without a restart.
-The custom theme directory gets only the Catppuccin theme, without the optional
+The custom theme directory gets only the Codex theme, without the optional
 changes: those need the plugin's settings and app entry.
 
 Pick one. If the plugin is installed, use the plugin alone — a clone of this repo

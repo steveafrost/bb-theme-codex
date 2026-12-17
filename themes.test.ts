@@ -17,8 +17,19 @@ describe("theme files", () => {
 
   it("swaps every palette region", () => {
     expect([...regions(theme).keys()].sort()).toEqual([...regions(palette).keys()].sort());
-    expect(themeBb).not.toContain("#8839ef"); // Catppuccin Latte mauve
+    expect(themeBb).not.toContain("#1a1c1f"); // Codex light ink
     expect(themeBb).not.toContain("#cba6f7"); // Catppuccin Mocha mauve
+  });
+
+  it("uses Codex light colors without replacing Mocha in dark mode", () => {
+    const [light, dark] = regions(theme).get("palette").split("\n.dark {");
+    expect(light).toContain("--canvas: #ffffff;");
+    expect(light).toContain("--ink: #1a1c1f;");
+    expect(light).toContain("--primary: var(--ink);");
+    expect(light).toContain("--timeline-accent: #339cff;");
+    expect(dark).toContain("--canvas: #1e1e2e;");
+    expect(dark).toContain("--ink: #cdd6f4;");
+    expect(dark).toContain("--primary: #cba6f7;");
   });
 
   it("rejects a palette that misses a region", () => {
