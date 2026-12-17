@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-catppuccin-theme",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Catppuccin Latte and Mocha with the Codex layout, typography, and optional settings.",
   "keywords": [
     "bb",
@@ -16,7 +16,12 @@
     "bbPluginSdk": ">=0.6.79"
   },
   "bbMarketplace": {
-    "category": "themes-and-appearance"
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/mocha.jpg",
+      "./screenshots/latte.jpg",
+      "./screenshots/settings.jpg"
+    ]
   },
   "bb": {
     "name": "Catppuccin Theme",
@@ -44,6 +49,7 @@
     "dist/",
     "theme.css",
     "assets/",
+    "screenshots/",
     "README.md",
     "LICENSE",
     "server.ts",
