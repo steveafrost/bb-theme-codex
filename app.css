@@ -1,4 +1,4 @@
-/* The welcome section stays hidden unless the active Codex theme and the
+/* The welcome section stays hidden unless the active palette and the
    "Center the new thread welcome" setting both turn it on (see theme.css). */
 [id="plugin-homepage:codex-theme:welcome"] {
   display: var(--codex-welcome-display, none);
@@ -8,8 +8,15 @@
   display: none;
 }
 
-[data-testid="plugin-homepage-sections"]:has(> [id="plugin-homepage:codex-theme:welcome"]:only-child) {
-  display: var(--codex-homepage-display, none);
+/* Hide the empty wrapper even if both themes are installed. The active
+   palette's wide welcome rule wins over :where() and uses display: contents.
+   Leave the wrapper alone if another plugin contributes a section. */
+[data-testid="plugin-homepage-sections"]:where(
+  :has(> [id="plugin-homepage:codex-theme:welcome"]):not(:has(> :not(
+    [id="plugin-homepage:codex-theme:welcome"], [id="plugin-homepage:catppuccin-theme:welcome"]
+  )))
+) {
+  display: none;
 }
 
 /* BB 0.52 supplies the Settings card, background and switches. Separate
@@ -21,7 +28,7 @@
 }
 
 /* BB owns the card, switches and focus rings. Keep the small hints legible
-   against the native card, especially in Catppuccin light mode. */
+   against the native card. */
 header:has(+ * [data-testid="plugin-detail-codex-theme"]) .text-subtle-foreground,
 [data-testid="plugin-detail-codex-theme"] [data-control-placement="trailing"] p[class~="text-subtle-foreground/75"] {
   color: color-mix(in srgb, var(--foreground) 85%, transparent);

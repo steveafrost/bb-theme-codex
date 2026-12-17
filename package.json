@@ -27,11 +27,11 @@
       {
         "id": "codex",
         "name": "Codex",
-        "description": "Codex default light colors and Catppuccin Mocha in dark mode. Both use SF Pro at 430 weight on a 14px scale, Codex surfaces and menus, the Codex send arrow, and a larger navigation rail.",
+        "description": "Codex Desktop light and dark colors with SF Pro at 430 weight on a 14px scale, Codex surfaces and menus, the Codex send arrow, and a larger navigation rail.",
         "css": "./theme.css",
         "codeTheme": {
-          "dark": "catppuccin-mocha",
-          "light": "catppuccin-latte"
+          "dark": "./syntax/codex-dark.json",
+          "light": "./syntax/codex-light.json"
         }
       },
       {
@@ -53,6 +53,7 @@
     "theme.css",
     "theme-bb.css",
     "theme.json",
+    "syntax/",
     "palettes/",
     "scripts/",
     "assets/",

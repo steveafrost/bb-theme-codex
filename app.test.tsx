@@ -30,6 +30,7 @@ vi.mock("react", async (importOriginal) => ({
 }));
 
 import { CACHE_KEY, OptionAttributes, optionAttributesLifecycle, readCachedOptions, Welcome } from "./app";
+import * as cat from "./catppuccin-theme/app";
 
 describe("new-thread welcome", () => {
   beforeEach(() => {
@@ -113,10 +114,10 @@ describe("option attributes", () => {
   };
   const mount = () => state.contentScripts.find((script) => script.id === "option-attributes")!.mount();
   /** Render the overlay and run its layout effect, as React does before paint. */
-  const commit = () => {
+  const commit = (Overlay = OptionAttributes) => {
     state.layoutEffects = [];
     state.passiveEffects = 0;
-    expect(renderToStaticMarkup(<OptionAttributes />)).toBe("");
+    expect(renderToStaticMarkup(<Overlay />)).toBe("");
     expect(state.layoutEffects).toHaveLength(1);
     state.layoutEffects[0]();
   };
@@ -133,6 +134,26 @@ describe("option attributes", () => {
     });
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it("can mount, update and unload both plugins without leaking settings", () => {
+    expect(CACHE_KEY).toBe("codex-theme:options");
+    expect(cat.CACHE_KEY).toBe("catppuccin-theme:options");
+    cache.set(CACHE_KEY, '{"welcome":true}');
+    cache.set(cat.CACHE_KEY, '{"instantSidebar":true}');
+    expect(state.contentScripts).toHaveLength(2);
+    const cleanups = state.contentScripts.map((script) => script.mount());
+    expect(attributes).toEqual(new Set(["data-codex-welcome", "data-catppuccin-instant-sidebar"]));
+    state.settings = { values: { composerFooter: true }, isLoading: false };
+    commit(cat.OptionAttributes);
+    expect(attributes).toEqual(new Set(["data-codex-welcome", "data-catppuccin-composer-footer"]));
+    expect(cache.get(CACHE_KEY)).toBe('{"welcome":true}');
+    expect(cache.get("catppuccin-theme:options:v1")).toBe('{"composerFooter":true}');
+    expect(renderToStaticMarkup(<cat.Welcome projectId={null} />)).toContain('class="catppuccin-welcome"');
+    cleanups[1]();
+    expect([...attributes]).toEqual(["data-codex-welcome"]);
+    cleanups[0]();
+    expect(attributes.size).toBe(0);
+  });
 
   it("applies settings in a layout effect, not after paint", () => {
     state.settings = { values: { welcome: true, outlineOnLeft: true, threadStatus: false }, isLoading: false };

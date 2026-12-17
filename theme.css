@@ -1,9 +1,7 @@
 /* Codex Theme for bb: https://github.com/steveafrost/bb-theme-codex
 
-   This file is the "Codex" theme and the source for "Codex (BB colors)".
-   theme-bb.css is generated from it by `npm run build:themes`, which swaps each
-   `@region` below for the block of the same name in palettes/bb.css. Edit this
-   file, never theme-bb.css.
+   This is the shared layout. Run `npm run build:themes` to replace each
+   @region with its counterpart in palettes/ for the other themes.
 
    Optional changes (centered welcome, filled nav icons, ...) are off unless the
    matching plugin setting adds its data-codex-* attribute to <html>; see
@@ -27,35 +25,16 @@
   --destructive: #ba2623;
   --destructive-foreground: var(--canvas);
   --destructive-text: var(--destructive);
-  --warning: #df8e1d;
-  --warning-text: #b8730a;
-  --attention: #fe640b;
   --success: #00a240;
   --diff-added: var(--success);
   --diff-removed: var(--destructive);
   --pr-merged: #924ff7;
-
-  /* Terminal — official Catppuccin Latte ANSI */
-  --ansi-0:  #5c5f77;  --ansi-bg-fg-0:  #eff1f5;
-  --ansi-1:  #d20f39;  --ansi-bg-fg-1:  #eff1f5;
-  --ansi-2:  #40a02b;  --ansi-bg-fg-2:  #eff1f5;
-  --ansi-3:  #df8e1d;  --ansi-bg-fg-3:  #11111b;
-  --ansi-4:  #1e66f5;  --ansi-bg-fg-4:  #eff1f5;
-  --ansi-5:  #ea76cb;  --ansi-bg-fg-5:  #11111b;
-  --ansi-6:  #179299;  --ansi-bg-fg-6:  #eff1f5;
-  --ansi-7:  #acb0be;  --ansi-bg-fg-7:  #11111b;
-  --ansi-8:  #6c6f85;  --ansi-bg-fg-8:  #eff1f5;
-  --ansi-9:  #d20f39;  --ansi-bg-fg-9:  #eff1f5;
-  --ansi-10: #40a02b;  --ansi-bg-fg-10: #eff1f5;
-  --ansi-11: #df8e1d;  --ansi-bg-fg-11: #11111b;
-  --ansi-12: #1e66f5;  --ansi-bg-fg-12: #eff1f5;
-  --ansi-13: #ea76cb;  --ansi-bg-fg-13: #11111b;
-  --ansi-14: #179299;  --ansi-bg-fg-14: #eff1f5;
-  --ansi-15: #bcc0cc;  --ansi-bg-fg-15: #11111b;
 }
 
-/* Only override BB's derived surfaces in light mode. */
 :root:not(.dark), .light {
+  --warning: #ffc300;
+  --attention: #e25507;
+
   --sidebar: color-mix(in srgb, var(--ink) 4%, var(--canvas));
   --secondary: color-mix(in srgb, var(--ink) 4.9%, var(--canvas));
   --border: color-mix(in srgb, var(--ink) 7.8%, var(--canvas));
@@ -65,53 +44,66 @@
 }
 
 .dark {
-  /* Anchors: Base / Text */
-  --canvas: #1e1e2e;
-  --ink: #cdd6f4;
-  --popover: #3b3c4f;
-  --popover-foreground: #cdd6f4;
-  --popover-border: #404153;
-
-  /* Accent: Mauve */
-  --primary: #cba6f7;
-  --primary-foreground: #1e1e2e;
-  --timeline-accent: #89b4fa; /* Blue */
+  /* Desktop contrast 60. White drives the mixes, but the default theme
+     explicitly substitutes gray-fixed-150 for the text foreground. */
+  --canvas: #181818;
+  --ink: #ffffff;
+  --foreground: #dfdfdf;
+  --card-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --timeline-accent: #339cff;
   --file-accent: var(--timeline-accent);
 
-  /* Text tiers: Subtext1 / Subtext0 / Overlay1 */
-  --muted-foreground: #bac2de;
-  --readback-foreground: #a6adc8;
-  --subtle-foreground: #7f849c;
+  --card: #232323;
+  --muted: #282828; /* editor background */
+  --accent: #2d2d2d; /* control background */
+  --sidebar: #141414; /* surface under: 16% black */
+  --secondary: color-mix(in srgb, var(--ink) 5.2%, var(--canvas));
+  --popover: #363636; /* elevated primary opaque: 12.8% ink */
+  --popover-border: color-mix(in srgb, var(--ink) 15.6%, var(--popover));
+  --border: color-mix(in srgb, var(--ink) 8.4%, var(--canvas));
+  --border-seam: color-mix(in srgb, var(--ink) 4.2%, var(--canvas));
+  --input: color-mix(in srgb, var(--ink) 15.6%, var(--canvas));
+  --sidebar-border: var(--border);
+  --ring: rgb(131 195 255 / 76%);
+  --sidebar-ring: var(--ring);
 
-  /* Semantic — lighter pastels so they read on the dark base */
-  --destructive: #f38ba8;
-  --destructive-foreground: #1e1e2e;
-  --destructive-text: #f38ba8;
-  --warning: #f9e2af;
-  --warning-text: #f9e2af;
-  --attention: #fab387;
-  --success: #a6e3a1;
-  --diff-added: #a6e3a1;
-  --diff-removed: #f38ba8;
-  --pr-merged: #cba6f7;
+  --destructive: #fa423e;
+  --destructive-foreground: var(--canvas);
+  --destructive-text: var(--destructive);
+  --success: #40c977;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive);
+  --pr-merged: #ad7bf9;
 
-  /* Terminal — official Catppuccin Mocha ANSI */
-  --ansi-0:  #45475a;  --ansi-bg-fg-0:  #cdd6f4;
-  --ansi-1:  #f38ba8;  --ansi-bg-fg-1:  #11111b;
-  --ansi-2:  #a6e3a1;  --ansi-bg-fg-2:  #11111b;
-  --ansi-3:  #f9e2af;  --ansi-bg-fg-3:  #11111b;
-  --ansi-4:  #89b4fa;  --ansi-bg-fg-4:  #11111b;
-  --ansi-5:  #f5c2e7;  --ansi-bg-fg-5:  #11111b;
-  --ansi-6:  #94e2d5;  --ansi-bg-fg-6:  #11111b;
-  --ansi-7:  #bac2de;  --ansi-bg-fg-7:  #11111b;
-  --ansi-8:  #585b70;  --ansi-bg-fg-8:  #cdd6f4;
-  --ansi-9:  #f38ba8;  --ansi-bg-fg-9:  #11111b;
-  --ansi-10: #a6e3a1;  --ansi-bg-fg-10: #11111b;
-  --ansi-11: #f9e2af;  --ansi-bg-fg-11: #11111b;
-  --ansi-12: #89b4fa;  --ansi-bg-fg-12: #11111b;
-  --ansi-13: #f5c2e7;  --ansi-bg-fg-13: #11111b;
-  --ansi-14: #94e2d5;  --ansi-bg-fg-14: #11111b;
-  --ansi-15: #a6adc8;  --ansi-bg-fg-15: #11111b;
+  --warning: #ffd240;
+  --warning-text: var(--warning);
+  --attention: #fb6a22;
+}
+
+/* Desktop's terminal uses UI tokens, not the editor's ANSI palette.
+   Bright black uses secondary text; the other bright colors repeat. */
+:root, .light, .dark {
+  --ansi-0: var(--subtle-foreground); --ansi-bg-fg-0: #000;
+  --ansi-1: light-dark(#e02e2a, #ff6764); --ansi-bg-fg-1: light-dark(#fff, #000);
+  --ansi-2: var(--success); --ansi-bg-fg-2: #000;
+  --ansi-3: var(--warning); --ansi-bg-fg-3: #000;
+  --ansi-4: var(--timeline-accent); --ansi-bg-fg-4: #000;
+  --ansi-5: #924ff7; --ansi-bg-fg-5: #fff;
+  --ansi-6: var(--ansi-4); --ansi-bg-fg-6: #000;
+  --ansi-7: var(--foreground); --ansi-bg-fg-7: var(--canvas);
+  --ansi-8: var(--muted-foreground); --ansi-bg-fg-8: var(--canvas);
+  --ansi-9: var(--ansi-1); --ansi-bg-fg-9: var(--ansi-bg-fg-1);
+  --ansi-10: var(--ansi-2); --ansi-bg-fg-10: #000;
+  --ansi-11: var(--ansi-3); --ansi-bg-fg-11: #000;
+  --ansi-12: var(--ansi-4); --ansi-bg-fg-12: #000;
+  --ansi-13: var(--ansi-5); --ansi-bg-fg-13: #fff;
+  --ansi-14: var(--ansi-6); --ansi-bg-fg-14: #000;
+  --ansi-15: var(--ansi-7); --ansi-bg-fg-15: var(--canvas);
 }
 /* @endregion palette */
 
@@ -208,10 +200,11 @@ body {
   --codex-placeholder: color-mix(in srgb, var(--ink) 38%, transparent);
 }
 :root.dark, .dark {
-  --muted-foreground: color-mix(in srgb, var(--ink) 65%, transparent);      /* Codex --color-text-secondary */
-  --readback-foreground: color-mix(in srgb, var(--ink) 65%, transparent);   /* --color-text-secondary */
-  --subtle-foreground: color-mix(in srgb, var(--ink) 55.8%, transparent);   /* Codex textForegroundTertiary */
-  --codex-sidebar-foreground: color-mix(in srgb, var(--ink) 85%, transparent);
+  /* Secondary: .65 + .1 × .6. Tertiary: .42 + .13 × .6. */
+  --muted-foreground: color-mix(in srgb, var(--ink) 71%, transparent);
+  --readback-foreground: var(--muted-foreground);
+  --subtle-foreground: color-mix(in srgb, var(--ink) 49.8%, transparent);
+  --codex-sidebar-foreground: color-mix(in srgb, var(--foreground) 85%, transparent);
   --codex-placeholder: color-mix(in srgb, var(--ink) 38%, transparent);
 }
 :root, .light, .dark {
@@ -468,8 +461,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 /* ---------------------------------------------------------------------------
    Codex Context Menus & Dropdown Menus:
    - 16px rounded corners (matching Codex --menu-radius: var(--radius-2xl))
-   - Elevated --popover surface and --popover-border (Codex's #3b3c4f / #404153
-     in dark mode with the Catppuccin palette)
+   - Elevated --popover surface and --popover-border
    - 10px rounded menu items (concentric geometry with 6px container padding)
    - Refined hover states, subtle dividers, and destructive item styling
    --------------------------------------------------------------------------- */
@@ -494,7 +486,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   padding-inline: 10px !important;
   margin: 1px 0 !important;
   font-size: 0.8125rem !important; /* 13px in Codex scale */
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   transition: background-color 0.1s ease, color 0.1s ease !important;
 }
 
@@ -511,7 +503,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 :is([data-radix-menu-content], [data-radix-dropdown-menu-content], [data-radix-context-menu-content], [role="menu"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is(:hover, :focus, [data-highlighted], [data-state="open"]) {
   background-color: color-mix(in srgb, var(--ink) 10%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* Destructive items (e.g. Delete) stay red and get a soft red background on hover */
@@ -574,7 +566,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   border-color: var(--popover-border) !important;
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 4%, var(--popover)) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 :root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is(input, [role="combobox"])::placeholder {
@@ -608,7 +600,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 :root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is(:hover, :focus-visible, [data-highlighted], [aria-selected="true"]) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 9%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* The model in use (its Check icon is visible) keeps a subtle neutral
@@ -616,7 +608,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 :root:has(button[aria-haspopup="dialog"][aria-label^="Provider, model and reasoning"]:is([aria-expanded="true"], [data-state="open"])) [data-radix-popper-content-wrapper] > [role="dialog"] :is([role="option"], [cmdk-item], button:has(> span > svg[data-icon="Check"])):is([data-selected="true"], [data-state="checked"], :has(svg[data-icon="Check"].opacity-100)) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--ink) 6%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -650,7 +642,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 [data-sonner-toaster] {
   --normal-bg: var(--popover) !important;
   --normal-border: var(--popover-border) !important;
-  --normal-text: var(--ink) !important;
+  --normal-text: var(--foreground) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -715,7 +707,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   background-color: var(--popover) !important;
   border: 1px solid var(--popover-border) !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   overflow: hidden !important;
 }
 
@@ -730,7 +722,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   background-color: var(--popover) !important;
   border: 1px solid var(--popover-border) !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   padding: 14px 16px !important;
 }
 
@@ -749,7 +741,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
   font-size: 0.875rem !important; /* 14px */
   font-weight: 500 !important;
   line-height: 1.4 !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 [data-sonner-toast] :is([data-description], [data-testid="app-toast-description"]) {
@@ -765,7 +757,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 
 [data-sonner-toast] [data-description] button:hover,
 [data-sonner-toast] [data-testid="app-toast-description"] button:hover {
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 /* Close button on notifications */
@@ -779,7 +771,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 
 [data-sonner-toast] :is([data-close-button], button:has(svg.size-3\.5)):hover {
   background-color: color-mix(in srgb, var(--ink) 12%, transparent) !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   border-color: transparent !important;
 }
 
@@ -795,7 +787,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 /* Undo / cancel / link button */
 [data-sonner-toast] :is([data-cancel], button.underline) {
   background-color: transparent !important;
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
   text-decoration: underline !important;
   text-underline-offset: 3px !important;
   padding: 2px 6px !important;
@@ -1005,7 +997,7 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
    --------------------------------------------------------------------------- */
 /* Highlight selected navigation; only closed shapes receive a fill. */
 :root[data-codex-filled-nav-icons] [data-testid="app-nav-rail"] button[aria-current="page"] {
-  color: var(--ink) !important;
+  color: var(--foreground) !important;
 }
 
 :root.dark[data-codex-filled-nav-icons] [data-testid="app-nav-rail"] button[aria-current="page"] {
@@ -1066,7 +1058,6 @@ span.inline-flex.min-w-0.max-w-full.items-center.opacity-40 { opacity: 1; }
 @media (min-width: 768px) and (min-height: 480px) {
   :root[data-codex-welcome] {
     --codex-welcome-display: flex;
-    --codex-homepage-display: contents;
   }
 
   :root[data-codex-welcome] [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"] > [id="plugin-homepage:codex-theme:welcome"]) {

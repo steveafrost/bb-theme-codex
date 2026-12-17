@@ -2,17 +2,38 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { OPTION_KEYS, OPTIONS } from "./options";
 // @ts-expect-error — plain ESM build script without types.
-import { buildBbTheme, regions } from "./scripts/themes.mjs";
+import { buildTheme, generatedFiles, regions } from "./scripts/themes.mjs";
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
 const theme = read("./theme.css");
 const themeBb = read("./theme-bb.css");
 const palette = read("./palettes/bb.css");
 const manifest = JSON.parse(read("./package.json"));
+const cat = read("./catppuccin-theme/theme.css");
+const catManifest = JSON.parse(read("./catppuccin-theme/package.json"));
 
 describe("theme files", () => {
-  it("theme-bb.css is generated from theme.css and palettes/bb.css", () => {
-    expect(themeBb).toBe(buildBbTheme(theme, palette));
+  it("keeps both standalone plugins and the syntax files up to date", () => {
+    for (const [file, expected] of Object.entries(generatedFiles(read))) {
+      expect(read(file), file).toBe(expected);
+    }
+  });
+
+  it("keeps the complete layout unchanged outside palette regions", () => {
+    // Compare actual output independently of the generator and namespace swap.
+    const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+    const layout = stripComments(theme.replace(/\/\* @region [\s\S]*?@endregion [\w-]+ \*\//g, ""));
+    for (const [output, source] of [
+      [themeBb, palette],
+      [cat.replaceAll("catppuccin-", "codex-"), read("./palettes/catppuccin.css")],
+    ]) {
+      let shared = output;
+      for (const body of regions(source).values()) {
+        expect(shared).toContain(body.trimEnd());
+        shared = shared.replace(body.trimEnd(), "");
+      }
+      expect(stripComments(shared)).toBe(layout);
+    }
   });
 
   it("swaps every palette region", () => {
@@ -21,22 +42,78 @@ describe("theme files", () => {
     expect(themeBb).not.toContain("#cba6f7"); // Catppuccin Mocha mauve
   });
 
-  it("uses Codex light colors without replacing Mocha in dark mode", () => {
+  it("uses Desktop's stock surfaces, foreground exception, text tiers and terminal", () => {
     const [light, dark] = regions(theme).get("palette").split("\n.dark {");
-    expect(light).toContain("--canvas: #ffffff;");
-    expect(light).toContain("--ink: #1a1c1f;");
-    expect(light).toContain("--primary: var(--ink);");
-    expect(light).toContain("--timeline-accent: #339cff;");
-    expect(dark).toContain("--canvas: #1e1e2e;");
-    expect(dark).toContain("--ink: #cdd6f4;");
-    expect(dark).toContain("--primary: #cba6f7;");
+    for (const token of ["canvas: #ffffff", "ink: #1a1c1f", "primary: var(--ink)", "timeline-accent: #339cff", "warning: #ffc300"]) {
+      expect(light).toContain(`--${token};`);
+    }
+    for (const token of [
+      "canvas: #181818", "ink: #ffffff", "foreground: #dfdfdf", "primary: var(--ink)",
+      "sidebar: #141414", "popover: #363636", "card: #232323", "timeline-accent: #339cff",
+      "success: #40c977", "destructive: #fa423e", "pr-merged: #ad7bf9", "warning: #ffd240",
+    ]) expect(dark).toContain(`--${token};`);
+    const tiers = regions(theme).get("text-tiers");
+    for (const percent of ["69.5", "49.5", "71", "49.8"]) expect(tiers).toContain(`var(--ink) ${percent}%`);
+    expect(theme).toContain("--ansi-4: var(--timeline-accent);");
+    expect(theme).not.toMatch(/catppuccin|#cba6f7|#8839ef|#1e1e2e|#eff1f5/i);
+  });
+
+  it("pairs Codex with local editor colors in both install modes and keeps Pierre opt-in", () => {
+    const [codex, bb] = manifest.bb.themes;
+    expect(JSON.parse(read("./theme.json")).codeTheme).toEqual(codex.codeTheme);
+    for (const type of ["light", "dark"]) {
+      const syntax = JSON.parse(read(codex.codeTheme[type]));
+      expect(syntax.type).toBe(type);
+      expect(syntax.colors["editor.background"]).toBe(type === "light" ? "#ffffff" : "#111111");
+      expect(syntax.tokenColors.find((t: { scope: string[] }) => t.scope.includes("string")).settings.foreground)
+        .toBe(type === "light" ? "#008809" : "#85df7b");
+      expect(bb.codeTheme[type]).toBe(`pierre-${type}`);
+    }
+  });
+
+  it("contributes Latte and Mocha only through the standalone Catppuccin plugin", () => {
+    expect(catManifest.name).toBe("bb-plugin-catppuccin-theme");
+    expect(catManifest.bb.themes).toMatchObject([{
+      id: "catppuccin", css: "./theme.css", codeTheme: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
+    }]);
+    const [light, dark] = cat.split("\n.dark {");
+    for (const [css, canvas, ink, primary, blue] of [
+      [light, "#eff1f5", "#4c4f69", "#8839ef", "#1e66f5"],
+      [dark, "#1e1e2e", "#cdd6f4", "#cba6f7", "#89b4fa"],
+    ]) {
+      expect(css).toContain(`--canvas: ${canvas};`);
+      expect(css).toContain(`--ink: ${ink};`);
+      expect(css).toContain(`--primary: ${primary};`);
+      expect(css).toContain(`--ansi-4:  ${blue};`);
+    }
+    expect(cat).not.toMatch(/data-codex-|--codex-|plugin-homepage:codex-theme|\.codex-welcome/);
+    expect(cat).toContain("plugin-homepage:catppuccin-theme:welcome");
+  });
+
+  it("keeps Catppuccin small text legible over the canvas and composer", () => {
+    const luminance = (hex: string) => hex.match(/\w\w/g)!.reduce((sum, pair, i) => {
+      const channel = parseInt(pair, 16) / 255;
+      const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      return sum + [0.2126, 0.7152, 0.0722][i] * linear;
+    }, 0);
+    for (const mode of regions(read("./palettes/catppuccin.css")).get("palette").split("\n.dark {")) {
+      const tokens = Object.fromEntries([...mode.matchAll(/--([\w-]+): (#[\da-f]{6});/g)]
+        .map(([, key, hex]) => [key, luminance(hex) + 0.05]));
+      for (const bg of [tokens.canvas, tokens.popover]) {
+        for (const fg of [tokens.ink, tokens["muted-foreground"], tokens["readback-foreground"] ?? tokens["muted-foreground"]]) {
+          expect(Math.max(fg, bg) / Math.min(fg, bg)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+    expect(cat).toContain("--subtle-foreground: var(--readback-foreground);");
+    expect(cat).toContain("--catppuccin-placeholder: var(--readback-foreground);");
   });
 
   it("rejects a palette that misses a region", () => {
-    expect(() => buildBbTheme(theme, "")).toThrow(/missing regions/);
+    expect(() => buildTheme(theme, "")).toThrow(/missing regions/);
   });
 
-  it.each(["./theme.css", "./theme-bb.css"])("%s stays under bb's 256 KB theme limit", (file) => {
+  it.each(["./theme.css", "./theme-bb.css", "./catppuccin-theme/theme.css"])("%s stays under bb's 256 KB theme limit", (file) => {
     expect(read(file).length).toBeLessThan(256_000);
   });
 
@@ -90,10 +167,12 @@ describe("optional blocks", () => {
   });
 });
 
-// Regression tests for bb 0.51.0. Both theme files must carry every fix.
+// Run the same layout regressions against all three palettes. Normalize only
+// the plugin namespace; the test above checks the unmodified output.
 describe.each([
   ["theme.css", theme],
   ["theme-bb.css", themeBb],
+  ["catppuccin-theme/theme.css", cat.replaceAll("catppuccin-", "codex-")],
 ])("bb 0.51.0 fixes in %s", (_file, css) => {
   const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
   /** Declarations of the one rule whose selector list is exactly `selector`. */
@@ -168,7 +247,7 @@ describe.each([
     expect(selector).not.toContain("aria-selected");
     // A subtle neutral highlight, as in Codex: no accent color and no left bar.
     expect(selected).toContain("background-color: color-mix(in srgb, var(--ink) 6%, transparent) !important;");
-    expect(selected).toContain("color: var(--ink) !important;");
+    expect(selected).toContain("color: var(--foreground) !important;");
     expect(selected).not.toContain("var(--primary)");
     expect(selected).not.toContain("box-shadow");
     // Later than the hover rule, so the model in use keeps its state under the pointer.

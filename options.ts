@@ -1,7 +1,6 @@
 // Optional changes, from Jaryd Diamond's bb-codex. Each one is a boolean plugin
-// setting; when it is on, the app adds `attribute` to <html> and theme.css /
-// theme-bb.css apply the matching block. All default to off, which keeps the
-// original Codex Theme look.
+// setting. The app adds its attribute to <html> and the active palette
+// applies the matching CSS. All default to off.
 export const OPTIONS = {
   // New threads and conversation layout
   welcome: {
