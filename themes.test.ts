@@ -175,6 +175,7 @@ describe("theme files", () => {
 
   it("contributes Latte and Mocha only through the standalone Catppuccin plugin", () => {
     expect(catManifest.name).toBe("bb-plugin-catppuccin-theme");
+    expect(catManifest.bb.name).toBe("Catppuccin");
     expect(catManifest.bb.themes).toMatchObject([{
       id: "catppuccin", css: "./theme.css", codeTheme: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
     }]);

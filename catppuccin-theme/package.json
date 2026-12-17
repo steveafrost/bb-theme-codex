@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-catppuccin-theme",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Catppuccin Latte and Mocha with the Codex layout, typography, and optional settings.",
   "keywords": [
     "bb",
@@ -24,7 +24,7 @@
     ]
   },
   "bb": {
-    "name": "Catppuccin Theme",
+    "name": "Catppuccin",
     "description": "These options apply when you select Catppuccin in Settings → Appearance → Palette.",
     "branding": {
       "icon": "./assets/icon.svg"

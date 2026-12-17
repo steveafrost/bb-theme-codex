@@ -1,7 +1,7 @@
 # BB themes
 
 Two independent bb plugins share the Codex layout, spacing, and seven optional switches.
-[**Codex Theme**](codex-theme/) uses the default Codex Desktop colors. [**Catppuccin Theme**](catppuccin-theme/) uses Latte in light mode and Mocha in dark mode.
+[**Codex Theme**](codex-theme/) uses the default Codex Desktop colors. [**Catppuccin**](catppuccin-theme/) uses Latte in light mode and Mocha in dark mode.
 
 ## Features
 
@@ -37,7 +37,7 @@ The Codex colors and terminal tokens follow Desktop 26.1212.42035. BB has differ
 
 ## Optional changes
 
-Open Settings → Plugins → Codex Theme or Catppuccin Theme. All switches default to off.
+Open Settings → Plugins → Codex Theme or Catppuccin. All switches default to off.
 Catppuccin also has an **Accent color** dropdown. Choose one of 14 colors (default: Mauve). The shade follows light and dark mode.
 
 Each plugin keeps its own settings.
